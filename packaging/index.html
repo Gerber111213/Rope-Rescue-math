@@ -9,8 +9,8 @@
         .gear-photo-box {
             width: 100%;
             aspect-ratio: 16 / 10;
-            background: rgba(15, 23, 42, 0.75);
-            border: 1px solid rgba(148, 163, 184, 0.2);
+            background: #f8fafc;
+            border: 1px solid rgba(148, 163, 184, 0.25);
             border-radius: 8px;
             overflow: hidden;
             display: flex;
@@ -22,8 +22,12 @@
         .gear-photo-box img {
             width: 100%;
             height: 100%;
-            object-fit: cover;
+            object-fit: contain;
+            padding: 0.35rem;
             display: block;
+        }
+        .gear-photo-box.img-missing {
+            background: rgba(15, 23, 42, 0.75);
         }
         .gear-photo-box.img-missing::after {
             content: attr(data-placeholder);
@@ -50,11 +54,48 @@
             padding-top: 0.85rem;
             border-top: 1px solid rgba(148, 163, 184, 0.2);
         }
-        .video-panel video {
+        .yt-facade {
+            position: relative;
             width: 100%;
             aspect-ratio: 16 / 9;
             border-radius: 8px;
+            overflow: hidden;
             background: #020617;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+        .yt-facade-btn {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            border: 0;
+            background: #020617;
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .yt-facade-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .yt-play-pill {
+            position: absolute;
+            background: rgba(15, 23, 42, 0.9);
+            color: #f8fafc;
+            border: 1px solid rgba(56, 189, 248, 0.6);
+            border-radius: 999px;
+            padding: 0.55rem 1rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+        }
+        .yt-facade iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
             display: block;
         }
         .timestamp-bar {
@@ -85,11 +126,6 @@
             margin-top: 0.65rem;
             font-size: 0.8rem;
         }
-        .video-status-note {
-            color: #94a3b8;
-            font-size: 0.76rem;
-            margin-top: 0.35rem;
-        }
     </style>
 </head>
 <body>
@@ -107,16 +143,16 @@
         <div style="margin-bottom: 1.2rem;">
             <h2 style="color: var(--accent-cyan); font-size: 1.32rem;">Patient Packaging, Litters &amp; Extraction Systems</h2>
             <p style="color: var(--text-muted); font-size: 0.9rem;">
-                Team gear reference, heavy-hitting setup checkpoints, photos, and offline-ready walkthroughs.
+                Team gear reference, heavy-hitting setup checkpoints, photos, and setup walkthroughs.
             </p>
         </div>
 
         <div class="gear-grid">
-            <!-- 1. SKED STRETCHER (WITH LOCAL VIDEO + TIMESTAMPS + OPTIONAL YOUTUBE LINK) -->
+            <!-- 1. SKED STRETCHER -->
             <div class="gear-card">
                 <div>
-                    <div class="gear-photo-box img-missing" data-placeholder="Add Sked® photo at ../assets/litters/sked.jpg">
-                        <img src="../assets/litters/sked.jpg" alt="Sked® Stretcher patient packaging and rescue system">
+                    <div class="gear-photo-box img-missing" data-placeholder="Place Sked.jpg at ../assets/litters/Sked.jpg">
+                        <img src="../assets/litters/Sked.jpg" alt="Sked Stretcher and rescue kit">
                     </div>
 
                     <h4>Sked® Stretcher</h4>
@@ -124,31 +160,28 @@
 
                     <ul class="spec-list">
                         <li><strong>Primary Roles:</strong> Confined space vertical haul/lower, rough/low-angle drag, team carry, horizontal/hoist lift.</li>
-                        <li><strong>Packaging &amp; Drags:</strong> Reverse-curl foot to head for loading; buckle cobra straps &amp; cinch webbing; roll foot up with feet pointed up. Use tow handle to drag or sewn-in/extra handles to carry.</li>
-                        <li><strong>Vertical Lift Setup:</strong> Stuff Sked bag under heels/feet; center figure-eight knot above head; lace sides, tie square knot below foot, secure to shin handles with safety overhands, and clip figure-eight to haul line.</li>
-                        <li><strong>Horizontal / Hoist Setup:</strong> Use two lift straps—shorter <strong>"HEAD"</strong> strap at head end—routed under and through angled slots from outside in. Do <strong>not</strong> drag with horizontal lift straps installed; always attach a tag line on helicopter hoists to prevent spin.</li>
-                        <li><strong>SOP / Trauma Watch-Out:</strong> Follow your agency's spinal/trauma immobilization protocol (e.g., KED/OSS or vacuum/board per local medical directive) and verify all knots/hardware against team SOPs.</li>
+                        <li><strong>Packaging &amp; Drags:</strong> Lay foot up to patient's head with a slight reverse curl to ease loading; fasten cobra buckles and tighten webbing; roll up the foot end keeping feet pointed up. Drag via tow handle or carry using sewn-in / extra handles.</li>
+                        <li><strong>Vertical Lift Setup:</strong> Stuff the Sked bag under the heels/feet for support; center the vertical lift sling figure-eight knot above the head; lace down both sides, tie a square knot below the foot, secure ends through shin handles with safety overhands, and attach carabiner/figure-eight to the haul line.</li>
+                        <li><strong>Horizontal / Hoist Setup:</strong> Use the two horizontal lift straps—shorter <strong>"HEAD"</strong> strap at the head end—routed under the Sked and through angled slots from outside in. Do <strong>not</strong> drag with horizontal lift straps in place; always attach a tag line on helicopter hoists to prevent spin.</li>
+                        <li><strong>SOP / Trauma Watch-Out:</strong> Follow agency spinal/trauma immobilization protocols (e.g., Oregon Spine Splint or local medical directive) and verify all knots and hardware against team SOPs.</li>
                     </ul>
 
                     <div class="video-panel">
-                        <video id="sked-video" controls preload="metadata" playsinline>
-                            <source src="../assets/videos/Packaging-A-Patient.mp4" type="video/mp4">
-                            Your browser does not support HTML5 video playback.
-                        </video>
-
-                        <div class="timestamp-bar" role="group" aria-label="Sked video timestamps">
-                            <button type="button" class="ts-btn" data-target="sked-video" data-time="11">0:11 Packaging &amp; Carry</button>
-                            <button type="button" class="ts-btn" data-target="sked-video" data-time="143">2:23 Vertical Lift</button>
-                            <button type="button" class="ts-btn" data-target="sked-video" data-time="170">2:50 Horizontal Lift</button>
+                        <div id="sked-yt-facade" class="yt-facade" data-video-id="oJSTmLfYPZk">
+                            <button type="button" class="yt-facade-btn" data-start="10" aria-label="Play Sked Packaging A Patient setup video">
+                                <img src="https://i.ytimg.com/vi/oJSTmLfYPZk/hqdefault.jpg" alt="Skedco Packaging A Patient video thumbnail">
+                                <span class="yt-play-pill">▶ Load &amp; Play Setup Video</span>
+                            </button>
                         </div>
 
-                        <div id="sked-video-note" class="video-status-note">
-                            Place local file at <code>../assets/videos/Packaging-A-Patient.mp4</code> for offline/bay playback.
+                        <div class="timestamp-bar" role="group" aria-label="Sked video timestamps">
+                            <button type="button" class="ts-btn" data-facade="sked-yt-facade" data-start="10">0:10 Packaging &amp; Carry</button>
+                            <button type="button" class="ts-btn" data-facade="sked-yt-facade" data-start="142">2:22 Vertical Lift</button>
+                            <button type="button" class="ts-btn" data-facade="sked-yt-facade" data-start="169">2:49 Horizontal Lift</button>
                         </div>
 
                         <div class="video-links-row">
-                            <!-- Replace href="#" with the YouTube URL once you pick/link it -->
-                            <a class="resource-link" href="#" target="_blank" rel="noopener noreferrer">▶ Optional YouTube Link (Add URL) ↗</a>
+                            <a class="resource-link" href="https://www.youtube.com/watch?v=oJSTmLfYPZk" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube ↗</a>
                             <a class="resource-link" href="https://skedco.com/product/sked-basic-rescue-system-international-orange/" target="_blank" rel="noopener noreferrer">🔗 Skedco Reference ↗</a>
                         </div>
                     </div>
@@ -243,32 +276,42 @@
     </main>
 
     <script>
-        // Timestamp jump buttons for local <video> elements
-        document.querySelectorAll('.ts-btn').forEach((btn) => {
+        function loadYouTubeEmbed(facadeEl, startSeconds) {
+            if (!facadeEl) return;
+            const videoId = facadeEl.getAttribute('data-video-id');
+            if (!videoId) return;
+            const startParam = Number.isFinite(startSeconds) && startSeconds >= 0 ? `&start=${Math.floor(startSeconds)}` : '';
+            const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0${startParam}`;
+
+            let iframe = facadeEl.querySelector('iframe');
+            if (!iframe) {
+                iframe = document.createElement('iframe');
+                iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+                iframe.allowFullscreen = true;
+                iframe.title = 'Sked Packaging A Patient Setup Video';
+                facadeEl.innerHTML = '';
+                facadeEl.appendChild(iframe);
+            }
+            iframe.src = src;
+        }
+
+        document.querySelectorAll('.yt-facade-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
-                const videoId = btn.getAttribute('data-target');
-                const seconds = parseFloat(btn.getAttribute('data-time'));
-                const video = document.getElementById(videoId);
-                if (!video || Number.isNaN(seconds)) return;
-
-                const seekAndPlay = () => {
-                    video.currentTime = seconds;
-                    const playPromise = video.play();
-                    if (playPromise && typeof playPromise.catch === 'function') {
-                        playPromise.catch(() => {});
-                    }
-                };
-
-                if (video.readyState >= 1) {
-                    seekAndPlay();
-                } else {
-                    video.addEventListener('loadedmetadata', seekAndPlay, { once: true });
-                    video.load();
-                }
+                const facadeEl = btn.closest('.yt-facade');
+                const start = parseFloat(btn.getAttribute('data-start') || '0');
+                loadYouTubeEmbed(facadeEl, start);
             });
         });
 
-        // Clear placeholder border once real gear photos load
+        document.querySelectorAll('.ts-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const facadeId = btn.getAttribute('data-facade');
+                const start = parseFloat(btn.getAttribute('data-start') || '0');
+                const facadeEl = document.getElementById(facadeId);
+                loadYouTubeEmbed(facadeEl, start);
+            });
+        });
+
         document.querySelectorAll('.gear-photo-box img').forEach((img) => {
             const box = img.closest('.gear-photo-box');
             if (!box) return;
@@ -284,15 +327,6 @@
                 box.classList.add('img-missing');
             });
         });
-
-        // Helpful status message if local mp4 isn't placed yet
-        const skedVideo = document.getElementById('sked-video');
-        const skedNote = document.getElementById('sked-video-note');
-        if (skedVideo && skedNote) {
-            skedVideo.addEventListener('error', () => {
-                skedNote.innerHTML = 'Local video not found yet at <code>../assets/videos/Packaging-A-Patient.mp4</code>. Drop the .mp4 there for offline playback.';
-            }, true);
-        }
     </script>
 </body>
 </html>
