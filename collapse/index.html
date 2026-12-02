@@ -6,6 +6,62 @@
     <title>Advanced Collapse &amp; Shoring — Canadian Technical Rescue Hub</title>
     <link rel="stylesheet" href="../shared/hub.css">
     <style>
+        :root {
+            --bg-page: #090d16;
+            --bg-panel: rgba(9, 13, 22, 0.72);
+            --bg-panel-solid: #0f1522;
+            --bg-svg: #0b101b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted-local: #94a3b8;
+            --border-local: rgba(148, 163, 184, 0.24);
+            --accent-local: #22d3ee;
+            --warn-local: #facc15;
+            --danger-local: #f87171;
+            --ok-local: #4ade80;
+        }
+
+        body.day-mode {
+            --bg-page: #f1f5f9;
+            --bg-panel: #ffffff;
+            --bg-panel-solid: #ffffff;
+            --bg-svg: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #1e293b;
+            --text-muted-local: #475569;
+            --border-local: #cbd5e1;
+            --accent-local: #0284c7;
+            --warn-local: #b45309;
+            --danger-local: #dc2626;
+            --ok-local: #15803d;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+        }
+
+        body.day-mode .card {
+            background-color: var(--bg-panel);
+            color: var(--text-primary);
+            border-color: var(--border-local);
+        }
+
+        body.day-mode .cheat-table th {
+            background-color: #e2e8f0;
+            color: var(--text-primary);
+        }
+
+        body.day-mode .cheat-table td {
+            border-color: var(--border-local);
+            color: var(--text-primary);
+        }
+
+        body.day-mode .weakest-item,
+        body.day-mode .result-box,
+        body.day-mode .x-quad {
+            background-color: #f8fafc;
+            color: var(--text-primary);
+            border-color: var(--border-local);
+        }
+
         .page-top-bar {
             display: flex;
             flex-wrap: wrap;
@@ -14,174 +70,246 @@
             gap: 0.75rem;
             margin-bottom: 1.2rem;
         }
-        .unit-toggle-btn {
-            background-color: rgba(9, 13, 22, 0.85);
-            color: var(--accent-cyan);
-            border: 1px solid var(--accent-cyan);
+
+        .top-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .mode-btn {
+            background-color: var(--bg-panel-solid);
+            color: var(--accent-local);
+            border: 1px solid var(--accent-local);
             border-radius: 6px;
-            padding: 0.5rem 0.9rem;
-            font-size: 0.84rem;
+            padding: 0.5rem 0.85rem;
+            font-size: 0.82rem;
             font-weight: 700;
             cursor: pointer;
             letter-spacing: 0.02em;
             transition: background-color 0.15s ease, color 0.15s ease;
         }
-        .unit-toggle-btn:hover {
-            background-color: var(--accent-cyan);
+
+        .mode-btn:hover {
+            background-color: var(--accent-local);
             color: #090d16;
         }
+
         .calc-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
             gap: 0.75rem;
             margin-top: 0.65rem;
         }
+
         .field-group {
             display: flex;
             flex-direction: column;
             gap: 0.3rem;
         }
+
         .field-group label {
             font-size: 0.78rem;
             font-weight: 600;
-            color: var(--text-muted);
+            color: var(--text-muted-local);
         }
+
         .field-group input,
         .field-group select {
-            background-color: rgba(9, 13, 22, 0.85);
-            border: 1px solid var(--border-color);
-            color: var(--text-main, #f1f5f9);
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-local);
+            color: var(--text-primary);
             border-radius: 6px;
             padding: 0.5rem 0.65rem;
             font-size: 0.88rem;
             width: 100%;
             box-sizing: border-box;
         }
+
         .field-group input:focus,
         .field-group select:focus {
             outline: none;
-            border-color: var(--accent-cyan);
+            border-color: var(--accent-local);
         }
+
         .result-strip {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
             gap: 0.65rem;
             margin-top: 0.85rem;
             padding-top: 0.85rem;
-            border-top: 1px solid var(--border-color);
+            border-top: 1px solid var(--border-local);
         }
+
         .result-box {
-            background-color: rgba(9, 13, 22, 0.65);
-            border: 1px solid var(--border-color);
-            border-left: 3px solid var(--accent-cyan);
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-local);
+            border-left: 3px solid var(--accent-local);
             border-radius: 6px;
             padding: 0.6rem 0.75rem;
         }
+
         .result-box.warn {
-            border-left-color: var(--accent-yellow);
+            border-left-color: var(--warn-local);
         }
+
         .result-box.danger {
-            border-left-color: #ef4444;
+            border-left-color: var(--danger-local);
         }
+
         .result-label {
             display: block;
-            font-size: 0.74rem;
-            color: var(--text-muted);
+            font-size: 0.72rem;
+            color: var(--text-muted-local);
             text-transform: uppercase;
             letter-spacing: 0.04em;
         }
+
         .result-val {
             display: block;
             font-size: 1.05rem;
             font-weight: 700;
-            color: var(--accent-cyan);
+            color: var(--accent-local);
             margin-top: 0.15rem;
         }
+
         .result-box.warn .result-val {
-            color: var(--accent-yellow);
+            color: var(--warn-local);
         }
+
         .result-box.danger .result-val {
-            color: #f87171;
+            color: var(--danger-local);
         }
+
         .result-sub {
             display: block;
             font-size: 0.76rem;
-            color: var(--text-muted);
+            color: var(--text-muted-local);
             margin-top: 0.15rem;
         }
+
         .cheat-table {
             width: 100%;
             border-collapse: collapse;
             margin-top: 0.5rem;
             font-size: 0.84rem;
         }
+
         .cheat-table th,
         .cheat-table td {
             padding: 0.65rem;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-local);
             text-align: left;
             vertical-align: top;
             line-height: 1.4;
         }
+
         .cheat-table th {
-            background-color: rgba(9, 13, 22, 0.85);
-            color: var(--accent-cyan);
+            background-color: var(--bg-panel);
+            color: var(--accent-local);
         }
+
         .table-scroll {
             overflow-x: auto;
         }
+
         .weakest-list {
             list-style-type: none;
             margin-top: 0.5rem;
             padding-left: 0;
         }
+
         .weakest-item {
             padding: 0.7rem;
             margin-bottom: 0.45rem;
-            background-color: rgba(9, 13, 22, 0.55);
-            border-left: 3px solid var(--accent-yellow);
+            background-color: var(--bg-panel);
+            border-left: 3px solid var(--warn-local);
             border-radius: 6px;
             font-size: 0.86rem;
             line-height: 1.45;
         }
+
         .weakest-item.cyan {
-            border-left-color: var(--accent-cyan);
+            border-left-color: var(--accent-local);
         }
+
         .weakest-item.red {
-            border-left-color: #ef4444;
+            border-left-color: var(--danger-local);
         }
+
         .two-col-cards {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
             gap: 1rem;
         }
+
+        .diagram-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 0.85rem;
+            margin-top: 0.75rem;
+        }
+
+        .diagram-card {
+            background-color: var(--bg-svg);
+            border: 1px solid var(--border-local);
+            border-radius: 7px;
+            padding: 0.65rem;
+        }
+
+        .diagram-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--accent-local);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin: 0 0 0.4rem;
+        }
+
+        .diagram-svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 4px;
+        }
+
+        .diagram-cap {
+            font-size: 0.75rem;
+            color: var(--text-muted-local);
+            margin: 0.4rem 0 0;
+            line-height: 1.35;
+        }
+
         .x-code-box {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 0.5rem;
-            background-color: rgba(9, 13, 22, 0.75);
-            border: 1px solid var(--border-color);
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-local);
             border-radius: 6px;
             padding: 0.75rem;
             margin-top: 0.5rem;
             font-size: 0.82rem;
         }
+
         .x-quad {
-            background-color: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-color);
+            background-color: var(--bg-svg);
+            border: 1px solid var(--border-local);
             border-radius: 5px;
             padding: 0.5rem 0.65rem;
         }
+
         .x-quad strong {
-            color: var(--accent-cyan);
+            color: var(--accent-local);
             display: block;
             font-size: 0.76rem;
             text-transform: uppercase;
             margin-bottom: 0.15rem;
         }
+
         .note-muted {
             font-size: 0.78rem;
-            color: var(--text-muted);
+            color: var(--text-muted-local);
             margin-top: 0.55rem;
             line-height: 1.4;
         }
@@ -192,22 +320,25 @@
         <h1><a href="../index.html">Canadian Technical Rescue Hub</a></h1>
         <div class="header-nav">
             <a class="nav-pill" href="../index.html">&larr; Rescue Hub</a>
-            <span style="font-size: 0.82rem; color: var(--accent-cyan); font-weight: 600;">Collapse &amp; Shoring</span>
+            <span style="font-size: 0.82rem; color: var(--accent-local); font-weight: 600;">Collapse &amp; Shoring</span>
         </div>
     </header>
 
     <main>
         <div class="page-top-bar">
             <div>
-                <h2 style="color: var(--accent-cyan); font-size: 1.32rem; margin: 0;">Advanced Structural Collapse &amp; Shoring</h2>
-                <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.2rem 0 0;">Load estimation, wood &amp; Paratech strut sizing, raker angles, nailing, and breaching.</p>
+                <h2 style="color: var(--accent-local); font-size: 1.32rem; margin: 0;">Advanced Structural Collapse &amp; Shoring</h2>
+                <p style="color: var(--text-muted-local); font-size: 0.9rem; margin: 0.2rem 0 0;">Load estimation, wood &amp; Paratech strut sizing, raker angles, nailing, breaching, and field diagrams.</p>
             </div>
-            <button type="button" class="unit-toggle-btn" id="unitToggleBtn" onclick="toggleUnits()">Units: Imperial (ft / in / lb)</button>
+            <div class="top-controls">
+                <button type="button" class="mode-btn" id="unitToggleBtn" onclick="toggleUnits()">Units: Imperial (ft / in / lb)</button>
+                <button type="button" class="mode-btn" id="themeToggleBtn" onclick="toggleTheme()">Mode: Night</button>
+            </div>
         </div>
 
-        <!-- 1. Slab, Wall & Debris Load Estimator -->
+        <!-- 1. Slab, Wall & Debris Load Estimator + Load Path Diagram -->
         <div class="card">
-            <h3>1. Slab, Floor &amp; Wall Dead-Load Estimator</h3>
+            <h3>1. Slab, Floor &amp; Wall Dead-Load Estimator &amp; Load Path</h3>
             <div class="calc-grid">
                 <div class="field-group">
                     <label for="matSelect">Structural Assembly / Material</label>
@@ -255,9 +386,53 @@
                     <span class="result-sub" id="resShoreDetail">1.5x dynamic buffer = 13,500 lb</span>
                 </div>
             </div>
+
+            <div class="diagram-grid">
+                <div class="diagram-card">
+                    <p class="diagram-title">Vertical Load Path &amp; Sole Plate Distribution</p>
+                    <svg class="diagram-svg" viewBox="0 0 360 165" role="img" aria-label="Vertical shoring load path diagram">
+                        <rect x="20" y="14" width="320" height="18" rx="2" fill="#64748b" />
+                        <text x="180" y="27" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">SLAB / ROOF / FLOOR LOAD</text>
+                        <line x1="95" y1="32" x2="95" y2="48" stroke="#facc15" stroke-width="2" />
+                        <line x1="265" y1="32" x2="265" y2="48" stroke="#facc15" stroke-width="2" />
+                        <rect x="55" y="48" width="250" height="12" fill="#d97706" />
+                        <text x="180" y="57" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="bold">HEADER PLATE (SPREADS LOAD)</text>
+                        <polygon points="80,60 110,60 100,69" fill="#38bdf8" />
+                        <polygon points="250,60 280,60 270,69" fill="#38bdf8" />
+                        <rect x="86" y="69" width="18" height="62" fill="#b45309" />
+                        <rect x="256" y="69" width="18" height="62" fill="#b45309" />
+                        <text x="95" y="103" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="bold" transform="rotate(-90 95 103)">POST</text>
+                        <text x="265" y="103" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="bold" transform="rotate(-90 265 103)">POST</text>
+                        <rect x="55" y="131" width="250" height="12" fill="#d97706" />
+                        <rect x="20" y="143" width="320" height="14" fill="#334155" />
+                        <text x="180" y="153" text-anchor="middle" fill="#cbd5e1" font-size="8.5">SOLE PLATE &rarr; SUBFLOOR / GROUND BEARING</text>
+                    </svg>
+                    <p class="diagram-cap">Loads transfer downward through header, opposing wedges, post, and sole plate into solid bearing.</p>
+                </div>
+
+                <div class="diagram-card">
+                    <p class="diagram-title">Opposing Wedges (Never Single-Stack)</p>
+                    <svg class="diagram-svg" viewBox="0 0 360 165" role="img" aria-label="Opposing wedges vs stacked wedges diagram">
+                        <rect x="20" y="20" width="150" height="14" fill="#64748b" />
+                        <text x="95" y="15" text-anchor="middle" fill="#22d3ee" font-size="9.5" font-weight="bold">GOOD: OPPOSING PAIR</text>
+                        <polygon points="35,34 155,34 155,46 35,39" fill="#f59e0b" />
+                        <polygon points="35,58 155,46 155,58 35,58" fill="#fbbf24" />
+                        <rect x="20" y="58" width="150" height="14" fill="#d97706" />
+                        <text x="95" y="88" text-anchor="middle" fill="#94a3b8" font-size="8.5">Parallel top &amp; bottom faces keep load plumb</text>
+
+                        <rect x="190" y="20" width="150" height="14" fill="#64748b" />
+                        <text x="265" y="15" text-anchor="middle" fill="#f87171" font-size="9.5" font-weight="bold">BAD: SAME DIRECTION</text>
+                        <polygon points="205,34 325,34 325,45 205,39" fill="#ef4444" />
+                        <polygon points="205,40 325,46 325,57 205,51" fill="#dc2626" />
+                        <rect x="190" y="57" width="150" height="14" fill="#d97706" />
+                        <text x="265" y="88" text-anchor="middle" fill="#f87171" font-size="8.5">Creates wedge slip &amp; uneven point kick</text>
+                    </svg>
+                    <p class="diagram-cap">Opposing wedges maintain parallel contact faces and prevent kick-out under vibration.</p>
+                </div>
+            </div>
         </div>
 
-        <!-- 2. Paratech & Wood Strut / Raker Angle Calculator -->
+        <!-- 2. Paratech & Wood Strut / Raker Angle Calculator + Raker Vector Diagram -->
         <div class="card">
             <h3>2. Strut &amp; Raker Capacity + Angle Multiplier</h3>
             <div class="calc-grid">
@@ -308,10 +483,48 @@
                     <span class="result-sub" id="resExtensionNote">Verify collar pin &amp; extension chart</span>
                 </div>
             </div>
+
+            <div class="diagram-grid">
+                <div class="diagram-card">
+                    <p class="diagram-title">Raker / Strut Angle &amp; Base Thrust Forces</p>
+                    <svg class="diagram-svg" viewBox="0 0 360 165" role="img" aria-label="Raker strut angle and base kick-out diagram">
+                        <rect x="255" y="15" width="22" height="125" fill="#64748b" />
+                        <text x="266" y="153" text-anchor="middle" fill="#cbd5e1" font-size="8.5">WALL</text>
+                        <rect x="20" y="140" width="320" height="12" fill="#334155" />
+                        <line x1="95" y1="140" x2="255" y2="55" stroke="#22d3ee" stroke-width="7" stroke-linecap="round" />
+                        <circle cx="95" cy="140" r="5" fill="#facc15" />
+                        <line x1="95" y1="140" x2="155" y2="140" stroke="#f87171" stroke-width="2.5" />
+                        <polygon points="155,136 164,140 155,144" fill="#f87171" />
+                        <text x="128" y="132" text-anchor="middle" fill="#f87171" font-size="8.5" font-weight="bold">KICK-OUT</text>
+                        <text x="155" y="92" fill="#22d3ee" font-size="9" font-weight="bold">STRUT (45&deg;&ndash;60&deg;)</text>
+                        <text x="130" y="149" text-anchor="middle" fill="#facc15" font-size="8.5">&theta;</text>
+                    </svg>
+                    <p class="diagram-cap">Shallower angles (&lt;45&deg;) increase axial load and horizontal base kick-out force.</p>
+                </div>
+
+                <div class="diagram-card">
+                    <p class="diagram-title">Column Buckling vs. Braced Mid-Span</p>
+                    <svg class="diagram-svg" viewBox="0 0 360 165" role="img" aria-label="Unbraced column buckling vs laced post diagram">
+                        <line x1="75" y1="22" x2="75" y2="138" stroke="#94a3b8" stroke-width="3" stroke-dasharray="4 3" />
+                        <path d="M75,22 Q105,80 75,138" fill="none" stroke="#f87171" stroke-width="5" />
+                        <text x="75" y="14" text-anchor="middle" fill="#f87171" font-size="9" font-weight="bold">UNBRACED BOWING</text>
+                        <text x="75" y="153" text-anchor="middle" fill="#94a3b8" font-size="8">Long post buckles early</text>
+
+                        <rect x="245" y="22" width="12" height="116" fill="#d97706" />
+                        <line x1="225" y1="80" x2="277" y2="80" stroke="#22d3ee" stroke-width="3" />
+                        <line x1="225" y1="22" x2="277" y2="138" stroke="#4ade80" stroke-width="2" />
+                        <line x1="277" y1="22" x2="225" y2="138" stroke="#4ade80" stroke-width="2" />
+                        <text x="251" y="14" text-anchor="middle" fill="#4ade80" font-size="9" font-weight="bold">LACED / BRACED</text>
+                        <text x="251" y="153" text-anchor="middle" fill="#94a3b8" font-size="8">Cuts unbraced length in half</text>
+                    </svg>
+                    <p class="diagram-cap">Mid-height lacing or cross-bracing shortens effective column length and raises buckling resistance.</p>
+                </div>
+            </div>
+
             <p class="note-muted">Note: Paratech Gold (heavy-duty/LongShore) and Silver (AcmeThread/LockStroke) capacities drop as extension increases and depend on base/head swivel vs. rigid plates and department safety factor (2:1 lifting vs. 4:1 stabilization). Always confirm against your kit&rsquo;s stamped load chart.</p>
         </div>
 
-        <!-- 3. Wood Post, Crib & Paratech Reference Matrix -->
+        <!-- 3. Wood Post, Crib & Paratech Reference Matrix + Cribbing Diagram -->
         <div class="card">
             <h3>3. Wood Shore, Cribbing &amp; Paratech Strut Reference</h3>
             <div class="table-scroll">
@@ -358,9 +571,46 @@
                     </tbody>
                 </table>
             </div>
+
+            <div class="diagram-grid">
+                <div class="diagram-card">
+                    <p class="diagram-title">Box Cribbing Layer Pattern (2&times;2 Stack)</p>
+                    <svg class="diagram-svg" viewBox="0 0 360 150" role="img" aria-label="2x2 box cribbing layer pattern">
+                        <rect x="45" y="35" width="110" height="18" fill="#d97706" />
+                        <rect x="45" y="92" width="110" height="18" fill="#d97706" />
+                        <rect x="65" y="15" width="18" height="115" fill="#f59e0b" opacity="0.9" />
+                        <rect x="117" y="15" width="18" height="115" fill="#f59e0b" opacity="0.9" />
+                        <circle cx="74" cy="44" r="4" fill="#22d3ee" />
+                        <circle cx="126" cy="44" r="4" fill="#22d3ee" />
+                        <circle cx="74" cy="101" r="4" fill="#22d3ee" />
+                        <circle cx="126" cy="101" r="4" fill="#22d3ee" />
+                        <text x="100" y="142" text-anchor="middle" fill="#cbd5e1" font-size="8.5">4 Corner Contact Points</text>
+
+                        <line x1="255" y1="22" x2="255" y2="112" stroke="#facc15" stroke-width="2" />
+                        <text x="295" y="55" fill="#facc15" font-size="8.5" font-weight="bold">MAX HEIGHT</text>
+                        <text x="295" y="68" fill="#cbd5e1" font-size="8.5">&le; 3&times; Base Width</text>
+                        <rect x="215" y="112" width="80" height="12" fill="#64748b" />
+                        <text x="255" y="142" text-anchor="middle" fill="#cbd5e1" font-size="8.5">3:1 Height-to-Width Limit</text>
+                    </svg>
+                    <p class="diagram-cap">Keep corners square and stack height no higher than three times the narrowest base dimension.</p>
+                </div>
+
+                <div class="diagram-card">
+                    <p class="diagram-title">Paratech Strut Collar &amp; Base Pin Check</p>
+                    <svg class="diagram-svg" viewBox="0 0 360 150" role="img" aria-label="Strut extension tube, locking collar, and base plate diagram">
+                        <rect x="165" y="18" width="30" height="45" fill="#94a3b8" />
+                        <rect x="158" y="63" width="44" height="16" rx="2" fill="#facc15" />
+                        <text x="212" y="74" fill="#facc15" font-size="8.5" font-weight="bold">LOCK COLLAR</text>
+                        <rect x="161" y="79" width="38" height="45" fill="#64748b" />
+                        <rect x="135" y="124" width="90" height="10" rx="2" fill="#22d3ee" />
+                        <text x="180" y="145" text-anchor="middle" fill="#cbd5e1" font-size="8">Base / Head Plate &amp; Pin Lock</text>
+                    </svg>
+                    <p class="diagram-cap">Extend to target length, seat locking collar/pin mechanically, and verify solid base/head contact.</p>
+                </div>
+            </div>
         </div>
 
-        <!-- 4. T-Stops, Double T-Stops, Shoring Assemblies & Nailing Patterns -->
+        <!-- 4 & 5. T-Stops, Double T-Stops, Nailing Patterns & Diagrams -->
         <div class="two-col-cards">
             <div class="card">
                 <h3>4. Shoring Assemblies: T-Stops &amp; Double T-Stops</h3>
@@ -378,6 +628,29 @@
                         <strong>Window / Door Shore &amp; Rakers:</strong> Window/door shores brace damaged openings using header, sill, two vertical posts, and opposing wedges. <strong>Rakers</strong> (flying, solid-sole, or split-sole) brace leaning walls at <strong>45&deg;&ndash;60&deg;</strong>; solid-sole rakers require a ground cleat/thrust block to prevent base kick-out.
                     </li>
                 </ul>
+
+                <div class="diagram-grid">
+                    <div class="diagram-card">
+                        <p class="diagram-title">Single T-Shore vs. Double T-Shore</p>
+                        <svg class="diagram-svg" viewBox="0 0 340 145" role="img" aria-label="Single T-shore and Double T-shore schematic">
+                            <rect x="20" y="24" width="110" height="10" fill="#d97706" />
+                            <rect x="70" y="34" width="10" height="86" fill="#b45309" />
+                            <line x1="35" y1="120" x2="70" y2="85" stroke="#22d3ee" stroke-width="3" />
+                            <line x1="115" y1="120" x2="80" y2="85" stroke="#22d3ee" stroke-width="3" />
+                            <rect x="20" y="120" width="110" height="8" fill="#64748b" />
+                            <text x="75" y="15" text-anchor="middle" fill="#22d3ee" font-size="8.5" font-weight="bold">SINGLE T-SHORE</text>
+
+                            <rect x="180" y="24" width="140" height="10" fill="#d97706" />
+                            <rect x="205" y="34" width="10" height="86" fill="#b45309" />
+                            <rect x="285" y="34" width="10" height="86" fill="#b45309" />
+                            <line x1="215" y1="45" x2="285" y2="110" stroke="#4ade80" stroke-width="3" />
+                            <line x1="285" y1="45" x2="215" y2="110" stroke="#4ade80" stroke-width="3" />
+                            <rect x="180" y="120" width="140" height="8" fill="#64748b" />
+                            <text x="250" y="15" text-anchor="middle" fill="#4ade80" font-size="8.5" font-weight="bold">DOUBLE T-SHORE</text>
+                        </svg>
+                        <p class="diagram-cap">Double T-shore adds a second post and cross-bracing to widen load spread and resist racking.</p>
+                    </div>
+                </div>
             </div>
 
             <div class="card">
@@ -401,10 +674,35 @@
                         <strong>Opposing Wedges Only:</strong> Always drive 2&times;4 or 4&times;4 wedges in <strong>opposing pairs</strong> (never single-direction stacks) until snug without lifting the collapsed slab. Secure wedges with 8d nails or screw/cleat once loaded.
                     </li>
                 </ul>
+
+                <div class="diagram-grid">
+                    <div class="diagram-card">
+                        <p class="diagram-title">12&Prime; &times; 12&Prime; Gusset &amp; Staggered Nail Layout</p>
+                        <svg class="diagram-svg" viewBox="0 0 340 145" role="img" aria-label="Plywood gusset plate nailing pattern diagram">
+                            <rect x="135" y="15" width="70" height="35" fill="#d97706" />
+                            <rect x="150" y="50" width="40" height="80" fill="#b45309" />
+                            <rect x="125" y="25" width="90" height="55" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-width="1.5" />
+                            <circle cx="138" cy="34" r="3" fill="#facc15" />
+                            <circle cx="202" cy="34" r="3" fill="#facc15" />
+                            <circle cx="170" cy="40" r="3" fill="#facc15" />
+                            <circle cx="138" cy="44" r="3" fill="#facc15" />
+                            <circle cx="202" cy="44" r="3" fill="#facc15" />
+
+                            <circle cx="160" cy="58" r="3" fill="#4ade80" />
+                            <circle cx="180" cy="58" r="3" fill="#4ade80" />
+                            <circle cx="170" cy="65" r="3" fill="#4ade80" />
+                            <circle cx="160" cy="72" r="3" fill="#4ade80" />
+                            <circle cx="180" cy="72" r="3" fill="#4ade80" />
+                            <text x="275" y="45" text-anchor="middle" fill="#facc15" font-size="8">5&times; 8d Header</text>
+                            <text x="275" y="65" text-anchor="middle" fill="#4ade80" font-size="8">5&times; 8d Post</text>
+                        </svg>
+                        <p class="diagram-cap">Stagger nails away from edges and ends so timber does not split along grain lines.</p>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <!-- 6. Wall & Void Assessment Matrix -->
+        <!-- 6. Wall & Void Assessment Matrix + Void Profiles Diagram -->
         <div class="card">
             <h3>6. Structure Type &amp; Collapse Void Assessment Matrix</h3>
             <div class="table-scroll">
@@ -445,9 +743,33 @@
                     </tbody>
                 </table>
             </div>
+
+            <div class="diagram-grid">
+                <div class="diagram-card">
+                    <p class="diagram-title">Common Collapse Void Geometries</p>
+                    <svg class="diagram-svg" viewBox="0 0 360 140" role="img" aria-label="Lean-to, V-shape, and pancake collapse void diagrams">
+                        <line x1="25" y1="35" x2="105" y2="115" stroke="#64748b" stroke-width="6" />
+                        <line x1="105" y1="35" x2="105" y2="115" stroke="#94a3b8" stroke-width="5" />
+                        <line x1="20" y1="115" x2="115" y2="115" stroke="#334155" stroke-width="6" />
+                        <text x="68" y="132" text-anchor="middle" fill="#22d3ee" font-size="8.5" font-weight="bold">LEAN-TO VOID</text>
+
+                        <line x1="140" y1="40" x2="180" y2="115" stroke="#64748b" stroke-width="5" />
+                        <line x1="220" y1="40" x2="180" y2="115" stroke="#64748b" stroke-width="5" />
+                        <line x1="135" y1="115" x2="225" y2="115" stroke="#334155" stroke-width="6" />
+                        <text x="180" y="132" text-anchor="middle" fill="#facc15" font-size="8.5" font-weight="bold">V-SHAPE VOID</text>
+
+                        <rect x="250" y="45" width="85" height="9" fill="#64748b" />
+                        <rect x="250" y="72" width="85" height="9" fill="#64748b" />
+                        <rect x="250" y="99" width="85" height="9" fill="#64748b" />
+                        <line x1="245" y1="115" x2="340" y2="115" stroke="#334155" stroke-width="6" />
+                        <text x="292" y="132" text-anchor="middle" fill="#f87171" font-size="8.5" font-weight="bold">PANCAKE SLABS</text>
+                    </svg>
+                    <p class="diagram-cap">Identify void stability and entry side first; protect high/open edges before working inside voids.</p>
+                </div>
+            </div>
         </div>
 
-        <!-- 7. Breaching Calculator + Marking & Signals -->
+        <!-- 7. Breaching Calculator + Marking & Signals + Diagrams -->
         <div class="two-col-cards">
             <div class="card">
                 <h3>7. Concrete / Masonry Breaching Time Estimator</h3>
@@ -486,11 +808,50 @@
                         <span class="result-sub">Includes rebar cuts, bit swaps &amp; debris clearing</span>
                     </div>
                 </div>
+
+                <div class="diagram-grid">
+                    <div class="diagram-card">
+                        <p class="diagram-title">Stitch-Drilling Breach Pattern</p>
+                        <svg class="diagram-svg" viewBox="0 0 340 135" role="img" aria-label="Stitch drilling perimeter holes around a breach opening">
+                            <rect x="85" y="20" width="170" height="95" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="5 3" />
+                            <circle cx="95" cy="30" r="3" fill="#facc15" />
+                            <circle cx="120" cy="30" r="3" fill="#facc15" />
+                            <circle cx="145" cy="30" r="3" fill="#facc15" />
+                            <circle cx="170" cy="30" r="3" fill="#facc15" />
+                            <circle cx="195" cy="30" r="3" fill="#facc15" />
+                            <circle cx="220" cy="30" r="3" fill="#facc15" />
+                            <circle cx="245" cy="30" r="3" fill="#facc15" />
+                            <circle cx="95" cy="105" r="3" fill="#facc15" />
+                            <circle cx="120" cy="105" r="3" fill="#facc15" />
+                            <circle cx="145" cy="105" r="3" fill="#facc15" />
+                            <circle cx="170" cy="105" r="3" fill="#facc15" />
+                            <circle cx="195" cy="105" r="3" fill="#facc15" />
+                            <circle cx="220" cy="105" r="3" fill="#facc15" />
+                            <circle cx="245" cy="105" r="3" fill="#facc15" />
+                            <text x="170" y="72" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Stitch Perimeter &amp; Cut Rebar</text>
+                        </svg>
+                        <p class="diagram-cap">Drill perimeter stitch holes ~2&Prime; (5 cm) apart, break out panel, then cut exposed rebar.</p>
+                    </div>
+                </div>
                 <p class="note-muted">Benchmarks: Rotary hammer stitch drilling averages ~1&ndash;2 in/min (2.5&ndash;5 cm/min) in concrete; rebar/timber cuts take ~5&ndash;15 sec per member. Always shore overhead before breaching load-bearing walls.</p>
             </div>
 
             <div class="card">
                 <h3>8. FEMA / INSARAG Marking &amp; Evacuation Signals</h3>
+                <div class="diagram-grid">
+                    <div class="diagram-card">
+                        <p class="diagram-title">Search Assessment X-Mark Quadrants</p>
+                        <svg class="diagram-svg" viewBox="0 0 340 135" role="img" aria-label="Search assessment X mark four quadrants diagram">
+                            <line x1="115" y1="15" x2="225" y2="120" stroke="#facc15" stroke-width="4" />
+                            <line x1="225" y1="15" x2="115" y2="120" stroke="#facc15" stroke-width="4" />
+                            <text x="170" y="24" text-anchor="middle" fill="#22d3ee" font-size="8.5" font-weight="bold">TIME / EXIT</text>
+                            <text x="170" y="116" text-anchor="middle" fill="#4ade80" font-size="8.5" font-weight="bold">VICTIMS (L/D)</text>
+                            <text x="95" y="70" text-anchor="end" fill="#cbd5e1" font-size="8.5" font-weight="bold">TEAM ID</text>
+                            <text x="245" y="70" text-anchor="start" fill="#f87171" font-size="8.5" font-weight="bold">HAZARDS</text>
+                        </svg>
+                    </div>
+                </div>
+
                 <div class="x-code-box">
                     <div class="x-quad">
                         <strong>Top Quadrant</strong>
@@ -530,10 +891,17 @@
 
     <script>
         let isMetric = false;
+        let isDayMode = false;
 
         function roundClean(num, decimals) {
             const factor = Math.pow(10, decimals);
             return Math.round(num * factor) / factor;
+        }
+
+        function toggleTheme() {
+            isDayMode = !isDayMode;
+            document.body.classList.toggle("day-mode", isDayMode);
+            document.getElementById("themeToggleBtn").textContent = isDayMode ? "Mode: Day" : "Mode: Night";
         }
 
         function toggleUnits() {
@@ -556,7 +924,6 @@
             const breachThickVal = parseFloat(breachThickEl.value) || 0;
 
             if (!isMetric) {
-                // Imperial -> Metric
                 isMetric = true;
                 document.getElementById("unitToggleBtn").textContent = "Units: Metric (m / cm / kg)";
 
@@ -578,7 +945,6 @@
                 strutLenEl.value = roundClean(strutLenVal * 0.3048, 2);
                 breachThickEl.value = roundClean(breachThickVal * 2.54, 1);
             } else {
-                // Metric -> Imperial
                 isMetric = false;
                 document.getElementById("unitToggleBtn").textContent = "Units: Imperial (ft / in / lb)";
 
@@ -617,7 +983,6 @@
             const rawThick = Math.max(0, parseFloat(document.getElementById("loadThick").value) || 0);
             const rawShoreCap = Math.max(1, parseFloat(document.getElementById("shoreCapInput").value) || 1);
 
-            // Normalize to Imperial for core calculation
             const lenFt = isMetric ? rawLen / 0.3048 : rawLen;
             const widFt = isMetric ? rawWid / 0.3048 : rawWid;
             const thickIn = isMetric ? rawThick / 2.54 : rawThick;
@@ -733,7 +1098,6 @@
             const thickIn = isMetric ? rawThick / 2.54 : rawThick;
             const holes = Math.ceil(perimIn / 2);
 
-            // Scale drill/cut time proportional to an 8-inch baseline
             const activeDrillMin = holes * rateMinPerHoleBase * (thickIn / 8);
             const minTotal = Math.max(2, Math.round(activeDrillMin * 0.85));
             const maxTotal = Math.max(4, Math.round(activeDrillMin * 1.25));
