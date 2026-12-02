@@ -6,45 +6,750 @@
     <title>Advanced Collapse &amp; Shoring — Canadian Technical Rescue Hub</title>
     <link rel="stylesheet" href="../shared/hub.css">
     <style>
-        .cheat-table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.84rem; }
-        .cheat-table th, .cheat-table td { padding: 0.7rem; border: 1px solid var(--border-color); text-align: left; vertical-align: top; line-height: 1.4; }
-        .cheat-table th { background-color: rgba(9, 13, 22, 0.85); color: var(--accent-cyan); }
-        .weakest-list { list-style-type: none; margin-top: 0.5rem; }
-        .weakest-item { padding: 0.7rem; margin-bottom: 0.45rem; background-color: rgba(9, 13, 22, 0.55); border-left: 3px solid var(--accent-yellow); border-radius: 6px; font-size: 0.88rem; line-height: 1.4; }
+        .page-top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1.2rem;
+        }
+        .unit-toggle-btn {
+            background-color: rgba(9, 13, 22, 0.85);
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 6px;
+            padding: 0.5rem 0.9rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.02em;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .unit-toggle-btn:hover {
+            background-color: var(--accent-cyan);
+            color: #090d16;
+        }
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 0.75rem;
+            margin-top: 0.65rem;
+        }
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .field-group label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .field-group input,
+        .field-group select {
+            background-color: rgba(9, 13, 22, 0.85);
+            border: 1px solid var(--border-color);
+            color: var(--text-main, #f1f5f9);
+            border-radius: 6px;
+            padding: 0.5rem 0.65rem;
+            font-size: 0.88rem;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .field-group input:focus,
+        .field-group select:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+        }
+        .result-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 0.65rem;
+            margin-top: 0.85rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--border-color);
+        }
+        .result-box {
+            background-color: rgba(9, 13, 22, 0.65);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--accent-cyan);
+            border-radius: 6px;
+            padding: 0.6rem 0.75rem;
+        }
+        .result-box.warn {
+            border-left-color: var(--accent-yellow);
+        }
+        .result-box.danger {
+            border-left-color: #ef4444;
+        }
+        .result-label {
+            display: block;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .result-val {
+            display: block;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-top: 0.15rem;
+        }
+        .result-box.warn .result-val {
+            color: var(--accent-yellow);
+        }
+        .result-box.danger .result-val {
+            color: #f87171;
+        }
+        .result-sub {
+            display: block;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+        .cheat-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.5rem;
+            font-size: 0.84rem;
+        }
+        .cheat-table th,
+        .cheat-table td {
+            padding: 0.65rem;
+            border: 1px solid var(--border-color);
+            text-align: left;
+            vertical-align: top;
+            line-height: 1.4;
+        }
+        .cheat-table th {
+            background-color: rgba(9, 13, 22, 0.85);
+            color: var(--accent-cyan);
+        }
+        .table-scroll {
+            overflow-x: auto;
+        }
+        .weakest-list {
+            list-style-type: none;
+            margin-top: 0.5rem;
+            padding-left: 0;
+        }
+        .weakest-item {
+            padding: 0.7rem;
+            margin-bottom: 0.45rem;
+            background-color: rgba(9, 13, 22, 0.55);
+            border-left: 3px solid var(--accent-yellow);
+            border-radius: 6px;
+            font-size: 0.86rem;
+            line-height: 1.45;
+        }
+        .weakest-item.cyan {
+            border-left-color: var(--accent-cyan);
+        }
+        .weakest-item.red {
+            border-left-color: #ef4444;
+        }
+        .two-col-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 1rem;
+        }
+        .x-code-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            background-color: rgba(9, 13, 22, 0.75);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.75rem;
+            margin-top: 0.5rem;
+            font-size: 0.82rem;
+        }
+        .x-quad {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 0.5rem 0.65rem;
+        }
+        .x-quad strong {
+            color: var(--accent-cyan);
+            display: block;
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            margin-bottom: 0.15rem;
+        }
+        .note-muted {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 0.55rem;
+            line-height: 1.4;
+        }
     </style>
 </head>
 <body>
     <header>
         <h1><a href="../index.html">Canadian Technical Rescue Hub</a></h1>
         <div class="header-nav">
-            <a class="nav-pill" href="../index.html">← Rescue Hub</a>
+            <a class="nav-pill" href="../index.html">&larr; Rescue Hub</a>
             <span style="font-size: 0.82rem; color: var(--accent-cyan); font-weight: 600;">Collapse &amp; Shoring</span>
         </div>
     </header>
 
     <main>
-        <div style="margin-bottom: 1.2rem;">
-            <h2 style="color: var(--accent-cyan); font-size: 1.32rem;">Advanced Structural Collapse &amp; Shoring</h2>
-            <p style="color: var(--text-muted); font-size: 0.9rem;">Rapid wall assessment, strut load considerations, and breaching timelines.</p>
+        <div class="page-top-bar">
+            <div>
+                <h2 style="color: var(--accent-cyan); font-size: 1.32rem; margin: 0;">Advanced Structural Collapse &amp; Shoring</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.2rem 0 0;">Load estimation, wood &amp; Paratech strut sizing, raker angles, nailing, and breaching.</p>
+            </div>
+            <button type="button" class="unit-toggle-btn" id="unitToggleBtn" onclick="toggleUnits()">Units: Imperial (ft / in / lb)</button>
         </div>
 
+        <!-- 1. Slab, Wall & Debris Load Estimator -->
         <div class="card">
-            <h3>Wall Assessment Matrix</h3>
-            <table class="cheat-table">
-                <tr><th>Structure Type</th><th>Primary Hazards</th><th>Typical Shoring Approach</th></tr>
-                <tr><td><strong>Unreinforced Masonry (URM)</strong></td><td>Out-of-plane wall failure, falling brick/debris</td><td>Rakers, T-stops, or wall bracing per structural assessment.</td></tr>
-                <tr><td><strong>Tilt-Up Concrete</strong></td><td>Panel connection/brace failure, sudden inward/outward movement</td><td>Heavy rakers/struts with positive mechanical locking.</td></tr>
-                <tr><td><strong>Wood Frame</strong></td><td>Sagging floors/roofs, shifting load paths, utilities</td><td>Post shores, laced posts, and lateral bracing.</td></tr>
-            </table>
+            <h3>1. Slab, Floor &amp; Wall Dead-Load Estimator</h3>
+            <div class="calc-grid">
+                <div class="field-group">
+                    <label for="matSelect">Structural Assembly / Material</label>
+                    <select id="matSelect" onchange="calcDeadLoad()">
+                        <option value="150" data-mode="vol">Normal Concrete (150 lb/ft&sup3; | 2,400 kg/m&sup3;)</option>
+                        <option value="115" data-mode="vol">Lightweight Concrete (115 lb/ft&sup3; | 1,840 kg/m&sup3;)</option>
+                        <option value="125" data-mode="vol">Brick / Solid Masonry (125 lb/ft&sup3; | 2,000 kg/m&sup3;)</option>
+                        <option value="95" data-mode="vol">Hollow CMU Grouted Avg (95 lb/ft&sup3; | 1,520 kg/m&sup3;)</option>
+                        <option value="20" data-mode="area">Wood Floor / Roof Assembly (20 psf | 98 kg/m&sup2;)</option>
+                        <option value="55" data-mode="area">Steel Deck + Concrete Topping (55 psf | 269 kg/m&sup2;)</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="loadLen" id="lblLoadLen">Length (ft)</label>
+                    <input type="number" id="loadLen" value="12" min="0" step="0.1" oninput="calcDeadLoad()">
+                </div>
+                <div class="field-group">
+                    <label for="loadWid" id="lblLoadWid">Width / Height (ft)</label>
+                    <input type="number" id="loadWid" value="10" min="0" step="0.1" oninput="calcDeadLoad()">
+                </div>
+                <div class="field-group">
+                    <label for="loadThick" id="lblLoadThick">Thickness (in)</label>
+                    <input type="number" id="loadThick" value="6" min="0" step="0.5" oninput="calcDeadLoad()">
+                </div>
+                <div class="field-group">
+                    <label for="shoreCapInput" id="lblShoreCap">Target Shore Rating (lb/shore)</label>
+                    <input type="number" id="shoreCapInput" value="8000" min="500" step="500" oninput="calcDeadLoad()">
+                </div>
+            </div>
+
+            <div class="result-strip">
+                <div class="result-box">
+                    <span class="result-label">Area / Volume</span>
+                    <span class="result-val" id="resGeom">120 ft&sup2; | 60 ft&sup3;</span>
+                    <span class="result-sub" id="resUnitLoad">75 lb/ft&sup2; surface load</span>
+                </div>
+                <div class="result-box warn">
+                    <span class="result-label">Estimated Dead Load</span>
+                    <span class="result-val" id="resTotalLoad">9,000 lb</span>
+                    <span class="result-sub" id="resAltLoad">4,082 kg (4.50 short tons)</span>
+                </div>
+                <div class="result-box">
+                    <span class="result-label">Minimum Shores Needed</span>
+                    <span class="result-val" id="resShoreCount">2 shores</span>
+                    <span class="result-sub" id="resShoreDetail">1.5x dynamic buffer = 13,500 lb</span>
+                </div>
+            </div>
         </div>
 
+        <!-- 2. Paratech & Wood Strut / Raker Angle Calculator -->
         <div class="card">
-            <h3>Strut &amp; Breaching Reference</h3>
-            <ul class="weakest-list">
-                <li class="weakest-item"><strong>Axial vs. Off-Axis Loads:</strong> Keep struts aligned axially and locked; off-axis angles reduce capacity quickly.</li>
-                <li class="weakest-item"><strong>Breaching Benchmarks:</strong> Rotary hammer stitch drilling in concrete is slow (~1–2 in/min depending on aggregate/rebar); rebar/timber cutting is fast (~5–15 sec per member).</li>
-            </ul>
+            <h3>2. Strut &amp; Raker Capacity + Angle Multiplier</h3>
+            <div class="calc-grid">
+                <div class="field-group">
+                    <label for="strutPreset">Strut / Post System Preset</label>
+                    <select id="strutPreset" onchange="applyStrutPreset()">
+                        <option value="paratech-gold" data-cap="20000">Paratech Gold / Heavy-Duty (20,000 lb @ 4:1)</option>
+                        <option value="paratech-silver" data-cap="10000">Paratech Silver / Standard Rescue (10,000 lb @ 4:1)</option>
+                        <option value="wood-4x4-8" data-cap="8000">Wood 4&times;4 Post &le; 8 ft / 2.4 m (8,000 lb)</option>
+                        <option value="wood-4x4-12" data-cap="3500">Wood 4&times;4 Post @ 12 ft / 3.7 m Unbraced (3,500 lb)</option>
+                        <option value="wood-6x6-12" data-cap="20000">Wood 6&times;6 Post &le; 12 ft / 3.7 m (20,000 lb)</option>
+                        <option value="wood-6x6-16" data-cap="11000">Wood 6&times;6 Post @ 16 ft / 4.9 m Unbraced (11,000 lb)</option>
+                        <option value="custom" data-cap="10000">Custom Rated Capacity</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="ratedCapInput" id="lblRatedCap">Base Axial Rating (lb)</label>
+                    <input type="number" id="ratedCapInput" value="20000" min="500" step="500" oninput="calcStrutAngle()">
+                </div>
+                <div class="field-group">
+                    <label for="appliedLoadInput" id="lblAppliedLoad">Load to Support (lb)</label>
+                    <input type="number" id="appliedLoadInput" value="8000" min="0" step="250" oninput="calcStrutAngle()">
+                </div>
+                <div class="field-group">
+                    <label for="strutAngleInput">Angle from Horizontal / Ground (&deg;)</label>
+                    <input type="number" id="strutAngleInput" value="60" min="15" max="90" step="5" oninput="calcStrutAngle()">
+                </div>
+                <div class="field-group">
+                    <label for="strutLengthInput" id="lblStrutLen">Extended Length (ft)</label>
+                    <input type="number" id="strutLengthInput" value="8" min="1" max="30" step="0.5" oninput="calcStrutAngle()">
+                </div>
+            </div>
+
+            <div class="result-strip">
+                <div class="result-box">
+                    <span class="result-label">Effective Vertical / Wall Support</span>
+                    <span class="result-val" id="resEffCap">17,321 lb</span>
+                    <span class="result-sub" id="resAngleFactor">sin(60&deg;) = 86.6% efficiency</span>
+                </div>
+                <div class="result-box warn" id="boxAxialForce">
+                    <span class="result-label">Actual Axial Force in Strut</span>
+                    <span class="result-val" id="resAxialForce">9,238 lb</span>
+                    <span class="result-sub" id="resUtilPct">46% of rated capacity</span>
+                </div>
+                <div class="result-box">
+                    <span class="result-label">Base Kick-Out / Thrust Force</span>
+                    <span class="result-val" id="resKickForce">4,619 lb</span>
+                    <span class="result-sub" id="resExtensionNote">Verify collar pin &amp; extension chart</span>
+                </div>
+            </div>
+            <p class="note-muted">Note: Paratech Gold (heavy-duty/LongShore) and Silver (AcmeThread/LockStroke) capacities drop as extension increases and depend on base/head swivel vs. rigid plates and department safety factor (2:1 lifting vs. 4:1 stabilization). Always confirm against your kit&rsquo;s stamped load chart.</p>
+        </div>
+
+        <!-- 3. Wood Post, Crib & Paratech Reference Matrix -->
+        <div class="card">
+            <h3>3. Wood Shore, Cribbing &amp; Paratech Strut Reference</h3>
+            <div class="table-scroll">
+                <table class="cheat-table">
+                    <thead>
+                        <tr>
+                            <th>Member / System</th>
+                            <th>Safe Working Capacity</th>
+                            <th>Max Unbraced Height / Ratio</th>
+                            <th>Field Notes &amp; Failure Mode</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>4&times;4 Wood Post</strong><br>(3.5&Prime; &times; 3.5&Prime; actual)</td>
+                            <td>~8,000 lb (3,630 kg) &le; 8 ft (2.4 m)<br>~5,500 lb (2,495 kg) @ 10 ft (3.0 m)<br>~3,500 lb (1,590 kg) @ 12 ft (3.7 m)</td>
+                            <td>Max ~12 ft (3.7 m) unbraced.<br>Keep slenderness <em>L/d</em> &le; 25 (~7.3 ft) for ductile warning before buckling.</td>
+                            <td>Fails by Euler buckling, not crushing. Add mid-height X-bracing / lacing above 8 ft (2.4 m).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>6&times;6 Wood Post</strong><br>(5.5&Prime; &times; 5.5&Prime; actual)</td>
+                            <td>~20,000 lb (9,070 kg) &le; 12 ft (3.7 m)<br>~14,500 lb (6,580 kg) @ 14 ft (4.3 m)<br>~11,000 lb (4,990 kg) @ 16 ft (4.9 m)</td>
+                            <td>Max ~16&ndash;18 ft (4.9&ndash;5.5 m) with mid-height lacing.<br><em>L/d</em> &le; 25 up to ~11.5 ft (3.5 m).</td>
+                            <td>Standard heavy vertical &amp; raker timber. Requires 6&times;6 header and sole plates to prevent cross-grain crushing.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Box Cribbing (2&times;2 Stack)</strong><br>4&times;4 vs. 6&times;6 Lumber</td>
+                            <td>4&times;4 Crib: ~24,000 lb (10,885 kg)<br>6&times;6 Crib: ~60,000 lb (27,215 kg)<br>(4 contact points &times; ~500 psi cross-grain)</td>
+                            <td>Max height = <strong>3&times; base width</strong> (3:1 ratio).<br>3&times;3 stack increases capacity ~2.25&times;.</td>
+                            <td>Overlap corners by at least 4&Prime; (10 cm). Load only over corner intersections, never mid-span.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Paratech Gold Series</strong><br>(Heavy-Duty / LongShore)</td>
+                            <td>Up to ~20,000 lb (9,070 kg) @ 4:1 SF<br>(Up to ~40,000 lb @ 2:1 when pinned/collared per chart)</td>
+                            <td>Derates sharply past 8&ndash;12 ft (2.4&ndash;3.7 m) unless sleeved/extended with heavy tube sections.</td>
+                            <td>Larger tube diameter &amp; heavy Acme collar. Ideal for heavy rakers, tilt-up wall bracing, and multi-floor loads.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Paratech Silver Series</strong><br>(Standard Rescue Strut)</td>
+                            <td>Up to ~10,000 lb (4,535 kg) @ 4:1 SF<br>(Derates with length; verify model series)</td>
+                            <td>Best for rapid spot shores, window/door shores, and light-to-medium rakers.</td>
+                            <td>Always lock mechanical collar after pneumatic/manual extension; never rely on air pressure alone.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 4. T-Stops, Double T-Stops, Shoring Assemblies & Nailing Patterns -->
+        <div class="two-col-cards">
+            <div class="card">
+                <h3>4. Shoring Assemblies: T-Stops &amp; Double T-Stops</h3>
+                <ul class="weakest-list">
+                    <li class="weakest-item cyan">
+                        <strong>Single T-Shore (T-Spot Shore):</strong> One vertical post centered under a short header (typically 3&ndash;4 ft / 0.9&ndash;1.2 m long) with diagonal knee braces (45&deg;). Used for <em>rapid emergency spot stabilization</em> while rescue teams work or build permanent shoring. Unstable against lateral sway if bumped&mdash;brace ASAP.
+                    </li>
+                    <li class="weakest-item cyan">
+                        <strong>Double T-Shore:</strong> Two vertical posts supporting a continuous header (4&ndash;8 ft / 1.2&ndash;2.4 m) and continuous sole plate, tied together with horizontal/diagonal lacing and gussets. Distributes heavier floor/beam loads and resists lateral racking far better than two single T-shores.
+                    </li>
+                    <li class="weakest-item">
+                        <strong>Laced Post &amp; Vertical Shore Systems:</strong> 4+ posts linked in two perpendicular planes with horizontal ledgers and diagonal braces. Required when shoring multi-story overhead loads or tall ceilings where single posts exceed 8&ndash;12 ft (2.4&ndash;3.7 m).
+                    </li>
+                    <li class="weakest-item">
+                        <strong>Window / Door Shore &amp; Rakers:</strong> Window/door shores brace damaged openings using header, sill, two vertical posts, and opposing wedges. <strong>Rakers</strong> (flying, solid-sole, or split-sole) brace leaning walls at <strong>45&deg;&ndash;60&deg;</strong>; solid-sole rakers require a ground cleat/thrust block to prevent base kick-out.
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>5. Nailing Patterns, Gussets &amp; Wedging Rules</h3>
+                <ul class="weakest-list">
+                    <li class="weakest-item">
+                        <strong>Standard Nail Sizes (FEMA / NFPA 1006):</strong><br>
+                        &bull; <strong>16d Duplex / Common (3.5&Prime; / 89 mm):</strong> Primary structural connections (posts to headers/soles, diagonal braces, cleats, thrust blocks).<br>
+                        &bull; <strong>8d Duplex / Common (2.5&Prime; / 64 mm):</strong> 3/4&Prime; (19 mm) CDX plywood gusset plates.
+                    </li>
+                    <li class="weakest-item cyan">
+                        <strong>Gusset &amp; Brace Nailing Counts:</strong><br>
+                        &bull; <strong>12&Prime; &times; 12&Prime; Plywood Gussets:</strong> Minimum <strong>5 &times; 8d nails</strong> per side (post and header) in an X/5-spot pattern.<br>
+                        &bull; <strong>Diagonal / Horizontal Braces (2&times;4 or 2&times;6):</strong> Minimum <strong>3 &times; 16d nails</strong> at each end and 2 at mid-post crossings.<br>
+                        &bull; <strong>Sole Cleats / Thrust Blocks:</strong> Minimum <strong>5&ndash;6 &times; 16d nails</strong> staggered along the sole plate.
+                    </li>
+                    <li class="weakest-item">
+                        <strong>Anti-Split Spacing:</strong> Stagger nails across wood grain; stay at least <strong>1.5&Prime; (38 mm)</strong> from board ends and <strong>0.75&Prime; (19 mm)</strong> from edges. Do not overdrive duplex nails so teams can pull them cleanly during shore adjustment.
+                    </li>
+                    <li class="weakest-item red">
+                        <strong>Opposing Wedges Only:</strong> Always drive 2&times;4 or 4&times;4 wedges in <strong>opposing pairs</strong> (never single-direction stacks) until snug without lifting the collapsed slab. Secure wedges with 8d nails or screw/cleat once loaded.
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 6. Wall & Void Assessment Matrix -->
+        <div class="card">
+            <h3>6. Structure Type &amp; Collapse Void Assessment Matrix</h3>
+            <div class="table-scroll">
+                <table class="cheat-table">
+                    <thead>
+                        <tr>
+                            <th>Structure / Void Type</th>
+                            <th>Primary Hazards &amp; Load Path</th>
+                            <th>Typical Shoring &amp; Stabilization Approach</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Unreinforced Masonry (URM)</strong></td>
+                            <td>Out-of-plane wall collapse, delamination, parapet/lintel drop, zero rebar ductility.</td>
+                            <td>Solid-sole or split-sole rakers (45&deg;&ndash;60&deg;) with strongbacks/wall plates spanning multiple masonry courses; window/door shores.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tilt-Up Concrete</strong></td>
+                            <td>Roof-to-wall ledger separation, sudden inward/outward panel hinge failure, heavy point loads.</td>
+                            <td>Heavy-duty Paratech Gold or 6&times;6 rakers with positive mechanical collar locks and ground cleats; stabilize adjacent panels first.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Wood Frame</strong></td>
+                            <td>Sagging joists, broken load-bearing partitions, energized utilities, secondary fire/water weight.</td>
+                            <td>T-spot shores for immediate entry, upgraded to Double-T or laced post shores perpendicular to floor joists.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cast Concrete &amp; Steel Frame</strong></td>
+                            <td>Pancake slabs, punching shear at columns, twisted steel connections, post-tensioned cable snap hazard.</td>
+                            <td>Box cribbing + heavy vertical posts/Paratech Gold; <strong>never cut post-tensioned tendons</strong> without structural engineer sign-off.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Void Profiles</strong><br>(Lean-To, V-Shape, Pancake, Cantilever)</td>
+                            <td>Secondary shift from vibration/breaching; cantilever voids have extreme tip instability.</td>
+                            <td>Shore high-side/open edge of Lean-To and V-voids before entry; crib/shore Pancake layers progressively from exterior inward.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 7. Breaching Calculator + Marking & Signals -->
+        <div class="two-col-cards">
+            <div class="card">
+                <h3>7. Concrete / Masonry Breaching Time Estimator</h3>
+                <div class="calc-grid">
+                    <div class="field-group">
+                        <label for="breachMat">Wall / Slab Material</label>
+                        <select id="breachMat" onchange="calcBreach()">
+                            <option value="2.5">Standard Concrete (4,000 PSI) + Light Rebar</option>
+                            <option value="4.0">Heavy Reinforced Concrete (6,000+ PSI)</option>
+                            <option value="1.2">Brick / Hollow Block Masonry</option>
+                            <option value="0.5">Wood Floor / Roof Decking</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label for="breachThick" id="lblBreachThick">Wall/Slab Thickness (in)</label>
+                        <input type="number" id="breachThick" value="8" min="1" max="48" step="1" oninput="calcBreach()">
+                    </div>
+                    <div class="field-group">
+                        <label for="breachSize">Opening Size</label>
+                        <select id="breachSize" onchange="calcBreach()">
+                            <option value="96">24&Prime; &times; 24&Prime; (61 &times; 61 cm) Minimal Crawl</option>
+                            <option value="120" selected>24&Prime; &times; 36&Prime; (61 &times; 91 cm) Standard SCBA/Litter</option>
+                            <option value="144">36&Prime; &times; 36&Prime; (91 &times; 91 cm) Full Rescue Access</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="result-strip">
+                    <div class="result-box">
+                        <span class="result-label">Stitch Holes (2&Prime; / 5 cm spacing)</span>
+                        <span class="result-val" id="resHoles">60 holes</span>
+                        <span class="result-sub" id="resPerim">120 in (3.05 m) perimeter</span>
+                    </div>
+                    <div class="result-box warn">
+                        <span class="result-label">Est. Active Breach Time</span>
+                        <span class="result-val" id="resBreachTime">~35&ndash;50 min</span>
+                        <span class="result-sub">Includes rebar cuts, bit swaps &amp; debris clearing</span>
+                    </div>
+                </div>
+                <p class="note-muted">Benchmarks: Rotary hammer stitch drilling averages ~1&ndash;2 in/min (2.5&ndash;5 cm/min) in concrete; rebar/timber cuts take ~5&ndash;15 sec per member. Always shore overhead before breaching load-bearing walls.</p>
+            </div>
+
+            <div class="card">
+                <h3>8. FEMA / INSARAG Marking &amp; Evacuation Signals</h3>
+                <div class="x-code-box">
+                    <div class="x-quad">
+                        <strong>Top Quadrant</strong>
+                        Date &amp; Time team exited structure (e.g., 02 DEC 1430)
+                    </div>
+                    <div class="x-quad">
+                        <strong>Right Quadrant</strong>
+                        Hazards inside (e.g., Gas, Live Wires, Unstable Slab, HAZMAT)
+                    </div>
+                    <div class="x-quad">
+                        <strong>Left Quadrant</strong>
+                        Task Force / Rescue Team ID (e.g., CAN-TF2 / RD-RES1)
+                    </div>
+                    <div class="x-quad">
+                        <strong>Bottom Quadrant</strong>
+                        Victims: Live count (L-2) &amp; Confirmed deceased (D-1), or &ldquo;0&rdquo;
+                    </div>
+                </div>
+                <ul class="weakest-list">
+                    <li class="weakest-item cyan">
+                        <strong>Structure Box (2 ft &times; 2 ft / 60 &times; 60 cm):</strong><br>
+                        <code>[ &nbsp; ]</code> = Safe to enter &nbsp;|&nbsp;
+                        <code>[ / ]</code> = Significant hazard / shore required &nbsp;|&nbsp;
+                        <code>[ X ]</code> = Unsafe / No entry &nbsp;|&nbsp;
+                        <code>&rarr;</code> = Safe entry point direction.
+                    </li>
+                    <li class="weakest-item red">
+                        <strong>Emergency Air-Horn Signals:</strong><br>
+                        &bull; <strong>Cease Operations / All Quiet:</strong> 1 Long blast (3 sec)<br>
+                        &bull; <strong>Evacuate Immediately:</strong> 3 Short blasts (1 sec each, repeated)<br>
+                        &bull; <strong>Resume Operations:</strong> 1 Long + 1 Short blast
+                    </li>
+                </ul>
+            </div>
         </div>
     </main>
+
+    <script>
+        let isMetric = false;
+
+        function roundClean(num, decimals) {
+            const factor = Math.pow(10, decimals);
+            return Math.round(num * factor) / factor;
+        }
+
+        function toggleUnits() {
+            const lenEl = document.getElementById("loadLen");
+            const widEl = document.getElementById("loadWid");
+            const thickEl = document.getElementById("loadThick");
+            const shoreCapEl = document.getElementById("shoreCapInput");
+            const ratedCapEl = document.getElementById("ratedCapInput");
+            const appliedLoadEl = document.getElementById("appliedLoadInput");
+            const strutLenEl = document.getElementById("strutLengthInput");
+            const breachThickEl = document.getElementById("breachThick");
+
+            const lenVal = parseFloat(lenEl.value) || 0;
+            const widVal = parseFloat(widEl.value) || 0;
+            const thickVal = parseFloat(thickEl.value) || 0;
+            const shoreCapVal = parseFloat(shoreCapEl.value) || 0;
+            const ratedCapVal = parseFloat(ratedCapEl.value) || 0;
+            const appliedLoadVal = parseFloat(appliedLoadEl.value) || 0;
+            const strutLenVal = parseFloat(strutLenEl.value) || 0;
+            const breachThickVal = parseFloat(breachThickEl.value) || 0;
+
+            if (!isMetric) {
+                // Imperial -> Metric
+                isMetric = true;
+                document.getElementById("unitToggleBtn").textContent = "Units: Metric (m / cm / kg)";
+
+                document.getElementById("lblLoadLen").textContent = "Length (m)";
+                document.getElementById("lblLoadWid").textContent = "Width / Height (m)";
+                document.getElementById("lblLoadThick").textContent = "Thickness (cm)";
+                document.getElementById("lblShoreCap").textContent = "Target Shore Rating (kg/shore)";
+                document.getElementById("lblRatedCap").textContent = "Base Axial Rating (kg)";
+                document.getElementById("lblAppliedLoad").textContent = "Load to Support (kg)";
+                document.getElementById("lblStrutLen").textContent = "Extended Length (m)";
+                document.getElementById("lblBreachThick").textContent = "Wall/Slab Thickness (cm)";
+
+                lenEl.value = roundClean(lenVal * 0.3048, 2);
+                widEl.value = roundClean(widVal * 0.3048, 2);
+                thickEl.value = roundClean(thickVal * 2.54, 1);
+                shoreCapEl.value = Math.round(shoreCapVal * 0.45359237);
+                ratedCapEl.value = Math.round(ratedCapVal * 0.45359237);
+                appliedLoadEl.value = Math.round(appliedLoadVal * 0.45359237);
+                strutLenEl.value = roundClean(strutLenVal * 0.3048, 2);
+                breachThickEl.value = roundClean(breachThickVal * 2.54, 1);
+            } else {
+                // Metric -> Imperial
+                isMetric = false;
+                document.getElementById("unitToggleBtn").textContent = "Units: Imperial (ft / in / lb)";
+
+                document.getElementById("lblLoadLen").textContent = "Length (ft)";
+                document.getElementById("lblLoadWid").textContent = "Width / Height (ft)";
+                document.getElementById("lblLoadThick").textContent = "Thickness (in)";
+                document.getElementById("lblShoreCap").textContent = "Target Shore Rating (lb/shore)";
+                document.getElementById("lblRatedCap").textContent = "Base Axial Rating (lb)";
+                document.getElementById("lblAppliedLoad").textContent = "Load to Support (lb)";
+                document.getElementById("lblStrutLen").textContent = "Extended Length (ft)";
+                document.getElementById("lblBreachThick").textContent = "Wall/Slab Thickness (in)";
+
+                lenEl.value = roundClean(lenVal / 0.3048, 1);
+                widEl.value = roundClean(widVal / 0.3048, 1);
+                thickEl.value = roundClean(thickVal / 2.54, 1);
+                shoreCapEl.value = Math.round(shoreCapVal / 0.45359237);
+                ratedCapEl.value = Math.round(ratedCapVal / 0.45359237);
+                appliedLoadEl.value = Math.round(appliedLoadVal / 0.45359237);
+                strutLenEl.value = roundClean(strutLenVal / 0.3048, 1);
+                breachThickEl.value = roundClean(breachThickVal / 2.54, 1);
+            }
+
+            calcDeadLoad();
+            calcStrutAngle();
+            calcBreach();
+        }
+
+        function calcDeadLoad() {
+            const matSel = document.getElementById("matSelect");
+            const opt = matSel.options[matSel.selectedIndex];
+            const densityVal = parseFloat(opt.value) || 0;
+            const mode = opt.dataset.mode;
+
+            const rawLen = Math.max(0, parseFloat(document.getElementById("loadLen").value) || 0);
+            const rawWid = Math.max(0, parseFloat(document.getElementById("loadWid").value) || 0);
+            const rawThick = Math.max(0, parseFloat(document.getElementById("loadThick").value) || 0);
+            const rawShoreCap = Math.max(1, parseFloat(document.getElementById("shoreCapInput").value) || 1);
+
+            // Normalize to Imperial for core calculation
+            const lenFt = isMetric ? rawLen / 0.3048 : rawLen;
+            const widFt = isMetric ? rawWid / 0.3048 : rawWid;
+            const thickIn = isMetric ? rawThick / 2.54 : rawThick;
+            const shoreCapLb = isMetric ? rawShoreCap / 0.45359237 : rawShoreCap;
+
+            const areaSqFt = lenFt * widFt;
+            const volCuFt = areaSqFt * (thickIn / 12);
+
+            let psf = 0;
+            let totalLb = 0;
+            if (mode === "vol") {
+                psf = densityVal * (thickIn / 12);
+                totalLb = volCuFt * densityVal;
+            } else {
+                psf = densityVal;
+                totalLb = areaSqFt * densityVal;
+            }
+
+            const totalKg = totalLb * 0.45359237;
+            const shortTons = totalLb / 2000;
+            const bufferedLb = totalLb * 1.5;
+            const bufferedKg = totalKg * 1.5;
+            const shoresNeeded = totalLb > 0 ? Math.max(1, Math.ceil(bufferedLb / shoreCapLb)) : 0;
+
+            if (!isMetric) {
+                document.getElementById("resGeom").textContent =
+                    `${roundClean(areaSqFt, 1).toLocaleString()} ft\u00B2 | ${roundClean(volCuFt, 1).toLocaleString()} ft\u00B3`;
+                document.getElementById("resUnitLoad").textContent =
+                    `${roundClean(psf, 1).toLocaleString()} lb/ft\u00B2 surface load`;
+                document.getElementById("resTotalLoad").textContent =
+                    `${Math.round(totalLb).toLocaleString()} lb`;
+                document.getElementById("resAltLoad").textContent =
+                    `${Math.round(totalKg).toLocaleString()} kg (${roundClean(shortTons, 2)} short tons)`;
+                document.getElementById("resShoreDetail").textContent =
+                    `1.5x dynamic buffer = ${Math.round(bufferedLb).toLocaleString()} lb`;
+            } else {
+                const areaSqM = areaSqFt * 0.09290304;
+                const volCuM = volCuFt * 0.02831685;
+                const kgPerSqM = psf * 4.8824276;
+                const metricTonnes = totalKg / 1000;
+                document.getElementById("resGeom").textContent =
+                    `${roundClean(areaSqM, 2).toLocaleString()} m\u00B2 | ${roundClean(volCuM, 2).toLocaleString()} m\u00B3`;
+                document.getElementById("resUnitLoad").textContent =
+                    `${roundClean(kgPerSqM, 1).toLocaleString()} kg/m\u00B2 surface load`;
+                document.getElementById("resTotalLoad").textContent =
+                    `${Math.round(totalKg).toLocaleString()} kg`;
+                document.getElementById("resAltLoad").textContent =
+                    `${Math.round(totalLb).toLocaleString()} lb (${roundClean(metricTonnes, 2)} metric tonnes)`;
+                document.getElementById("resShoreDetail").textContent =
+                    `1.5x dynamic buffer = ${Math.round(bufferedKg).toLocaleString()} kg`;
+            }
+
+            document.getElementById("resShoreCount").textContent =
+                `${shoresNeeded} ${shoresNeeded === 1 ? "shore" : "shores"}`;
+        }
+
+        function applyStrutPreset() {
+            const presetSel = document.getElementById("strutPreset");
+            const opt = presetSel.options[presetSel.selectedIndex];
+            const capLb = parseFloat(opt.dataset.cap) || 10000;
+            const ratedCapEl = document.getElementById("ratedCapInput");
+
+            ratedCapEl.value = isMetric ? Math.round(capLb * 0.45359237) : Math.round(capLb);
+            calcStrutAngle();
+        }
+
+        function calcStrutAngle() {
+            const rawRated = Math.max(1, parseFloat(document.getElementById("ratedCapInput").value) || 1);
+            const rawLoad = Math.max(0, parseFloat(document.getElementById("appliedLoadInput").value) || 0);
+            const angleDeg = Math.min(90, Math.max(10, parseFloat(document.getElementById("strutAngleInput").value) || 60));
+            const rawLen = Math.max(0.5, parseFloat(document.getElementById("strutLengthInput").value) || 8);
+
+            const angleRad = (angleDeg * Math.PI) / 180;
+            const sinVal = Math.sin(angleRad);
+            const cosVal = Math.cos(angleRad);
+
+            const effCap = rawRated * sinVal;
+            const axialForce = sinVal > 0 ? rawLoad / sinVal : 0;
+            const kickForce = axialForce * cosVal;
+            const utilPct = rawRated > 0 ? (axialForce / rawRated) * 100 : 0;
+
+            const unitSuffix = isMetric ? "kg" : "lb";
+            const lenFt = isMetric ? rawLen / 0.3048 : rawLen;
+
+            document.getElementById("resEffCap").textContent = `${Math.round(effCap).toLocaleString()} ${unitSuffix}`;
+            document.getElementById("resAngleFactor").textContent = `sin(${angleDeg}\u00B0) = ${roundClean(sinVal * 100, 1)}% efficiency`;
+            document.getElementById("resAxialForce").textContent = `${Math.round(axialForce).toLocaleString()} ${unitSuffix}`;
+            document.getElementById("resUtilPct").textContent = `${roundClean(utilPct, 1)}% of rated capacity`;
+            document.getElementById("resKickForce").textContent = `${Math.round(kickForce).toLocaleString()} ${unitSuffix}`;
+
+            const axialBox = document.getElementById("boxAxialForce");
+            axialBox.classList.remove("warn", "danger");
+            if (utilPct > 100) {
+                axialBox.classList.add("danger");
+            } else if (utilPct > 75) {
+                axialBox.classList.add("warn");
+            }
+
+            if (lenFt > 10) {
+                document.getElementById("resExtensionNote").textContent =
+                    "Long extension: check slenderness / sleeve derating";
+            } else {
+                document.getElementById("resExtensionNote").textContent =
+                    "Verify collar pin & base cleat engagement";
+            }
+        }
+
+        function calcBreach() {
+            const rateMinPerHoleBase = parseFloat(document.getElementById("breachMat").value) || 2.5;
+            const rawThick = Math.max(1, parseFloat(document.getElementById("breachThick").value) || 8);
+            const perimIn = parseFloat(document.getElementById("breachSize").value) || 120;
+
+            const thickIn = isMetric ? rawThick / 2.54 : rawThick;
+            const holes = Math.ceil(perimIn / 2);
+
+            // Scale drill/cut time proportional to an 8-inch baseline
+            const activeDrillMin = holes * rateMinPerHoleBase * (thickIn / 8);
+            const minTotal = Math.max(2, Math.round(activeDrillMin * 0.85));
+            const maxTotal = Math.max(4, Math.round(activeDrillMin * 1.25));
+
+            document.getElementById("resHoles").textContent = `${holes} holes`;
+            if (!isMetric) {
+                document.getElementById("resPerim").textContent = `${perimIn} in (${roundClean(perimIn * 0.0254, 2)} m) perimeter`;
+            } else {
+                document.getElementById("resPerim").textContent = `${roundClean(perimIn * 2.54, 0)} cm (${roundClean(perimIn * 0.0254, 2)} m) perimeter`;
+            }
+            document.getElementById("resBreachTime").textContent = `~${minTotal}\u2013${maxTotal} min`;
+        }
+
+        calcDeadLoad();
+        calcStrutAngle();
+        calcBreach();
+    </script>
 </body>
 </html>
