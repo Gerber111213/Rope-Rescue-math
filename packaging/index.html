@@ -26,19 +26,6 @@
             padding: 0.35rem;
             display: block;
         }
-        .gear-photo-box.img-missing {
-            background: rgba(15, 23, 42, 0.75);
-        }
-        .gear-photo-box.img-missing::after {
-            content: attr(data-placeholder);
-            color: #94a3b8;
-            font-size: 0.8rem;
-            padding: 0.75rem;
-            text-align: center;
-        }
-        .gear-photo-box.img-missing img {
-            display: none;
-        }
         .spec-list {
             list-style: none;
             padding: 0;
@@ -151,8 +138,12 @@
             <!-- 1. SKED STRETCHER -->
             <div class="gear-card">
                 <div>
-                    <div class="gear-photo-box img-missing" data-placeholder="Place Sked.jpg at ../assets/litters/Sked.jpg">
-                        <img src="../assets/litters/Sked.jpg" alt="Sked Stretcher and rescue kit">
+                    <div class="gear-photo-box">
+                        <img
+                            id="photo-sked"
+                            src="../assets/litters/Sked.jpg"
+                            data-fallback="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='400' viewBox='0 0 640 400'%3E%3Crect width='640' height='400' fill='%23f8fafc'/%3E%3Cpath d='M140 245 Q320 295 505 235 L490 192 Q320 245 155 198 Z' fill='%23f97316' fill-opacity='0.28' stroke='%23ea580c' stroke-width='5'/%3E%3Crect x='110' y='150' width='95' height='58' rx='12' fill='%23dc2626' fill-opacity='0.85'/%3E%3Ctext x='320' y='345' fill='%230f172a' font-family='sans-serif' font-size='22' font-weight='bold' text-anchor='middle'%3ESKED%C2%AE STRETCHER KIT%3C/text%3E%3C/svg%3E"
+                            alt="Sked Stretcher and rescue kit">
                     </div>
 
                     <h4>Sked® Stretcher</h4>
@@ -191,8 +182,12 @@
             <!-- 2. SPEC PAC -->
             <div class="gear-card">
                 <div>
-                    <div class="gear-photo-box img-missing" data-placeholder="Place spec pack.jpg at ../assets/litters/spec%20pack.jpg">
-                        <img src="../assets/litters/spec%20pack.jpg" alt="Yates Spec Pak extrication harness system">
+                    <div class="gear-photo-box">
+                        <img
+                            id="photo-spec-pac"
+                            src="../assets/litters/spec%20pack.jpg"
+                            data-fallback="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='400' viewBox='0 0 640 400'%3E%3Crect width='640' height='400' fill='%23f8fafc'/%3E%3Crect x='255' y='52' width='130' height='255' rx='18' fill='%231e293b' stroke='%232563eb' stroke-width='6'/%3E%3Crect x='288' y='74' width='64' height='56' rx='6' fill='%23f97316'/%3E%3Cline x1='225' y1='195' x2='415' y2='195' stroke='%23dc2626' stroke-width='8'/%3E%3Ctext x='320' y='345' fill='%230f172a' font-family='sans-serif' font-size='22' font-weight='bold' text-anchor='middle'%3ESPEC PAC EXTRICATION HARNESS%3C/text%3E%3C/svg%3E"
+                            alt="Yates Spec Pak extrication harness system">
                     </div>
 
                     <h4>Spec Pac</h4>
@@ -228,11 +223,57 @@
                 </div>
             </div>
 
-            <!-- 3. BASKET LITTER -->
+            <!-- 3. TRAVERSE STRETCHER -->
             <div class="gear-card">
                 <div>
-                    <div class="gear-photo-box img-missing" data-placeholder="Add Basket Litter photo at ../assets/litters/basket-litter.jpg">
-                        <img src="../assets/litters/basket-litter.jpg" alt="Basket Litter with rescue bridle">
+                    <div class="gear-photo-box">
+                        <img
+                            id="photo-traverse-stretcher"
+                            src="../assets/litters/Traverse%20stretcher.jpg"
+                            data-fallback="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='400' viewBox='0 0 640 400'%3E%3Crect width='640' height='400' fill='%23f8fafc'/%3E%3Cpolygon points='135,235 485,115 510,155 160,275' fill='%231e3a8a' stroke='%230f172a' stroke-width='5'/%3E%3Cline x1='210' y1='210' x2='315' y2='70' stroke='%23dc2626' stroke-width='5'/%3E%3Cline x1='350' y1='160' x2='315' y2='70' stroke='%232563eb' stroke-width='5'/%3E%3Ctext x='320' y='345' fill='%230f172a' font-family='sans-serif' font-size='22' font-weight='bold' text-anchor='middle'%3ETRAVERSE STRETCHER + BRIDLE%3C/text%3E%3C/svg%3E"
+                            alt="Traverse stretcher rigged with multi-leg bridle">
+                    </div>
+
+                    <h4>Traverse Stretcher (Ferno Traverse)</h4>
+                    <p>Lightweight, compact litter alternative to a Stokes basket for tight spaces, quick deployment, and vertical or bridle lifts.</p>
+
+                    <ul class="spec-list">
+                        <li><strong>Primary Roles:</strong> Tight-space maneuverability, rapid deployment, patient carry, and vertical or bridle-rigged horizontal lifts where a rigid Stokes basket is bulky.</li>
+                        <li><strong>Deployment &amp; Packaging:</strong> Unbuckle and roll out; position patient harness and slide-in / side buckles cleanly, adjust foot support, fasten chest strap without restricting breathing, and route cross straps through slots and tighten.</li>
+                        <li><strong>Carry &amp; Lift Rigging:</strong> Carry handles can stay on or come off as needed; use the vertical lift strap for straight vertical lifts or attach carabiners/bridle to the lift handles for a horizontal/traverse lift.</li>
+                        <li><strong>Watch-Outs:</strong> Keep loose straps/webbing clear during deployment so nothing snags or catches in tight spaces, and verify hardware/bridle balance before lifting.</li>
+                    </ul>
+
+                    <div class="video-panel">
+                        <div id="traverse-yt-facade" class="yt-facade" data-video-id="pbsQtYRz3Cw" data-title="Traverse Stretcher Setup Walkthrough">
+                            <button type="button" class="yt-facade-btn" data-start="15" aria-label="Play Traverse Stretcher setup walkthrough video">
+                                <img src="https://i.ytimg.com/vi/pbsQtYRz3Cw/hqdefault.jpg" alt="Traverse Stretcher video thumbnail">
+                                <span class="yt-play-pill">▶ Load &amp; Play Setup Video</span>
+                            </button>
+                        </div>
+
+                        <div class="timestamp-bar" role="group" aria-label="Traverse stretcher video timestamps">
+                            <button type="button" class="ts-btn" data-facade="traverse-yt-facade" data-start="15">0:15 Deploy &amp; Unroll</button>
+                            <button type="button" class="ts-btn" data-facade="traverse-yt-facade" data-start="54">0:54 Harness &amp; Straps</button>
+                            <button type="button" class="ts-btn" data-facade="traverse-yt-facade" data-start="221">3:41 Handles, Vertical &amp; Bridle</button>
+                        </div>
+
+                        <div class="video-links-row">
+                            <a class="resource-link" href="https://www.youtube.com/watch?v=pbsQtYRz3Cw" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube ↗</a>
+                            <a class="resource-link" href="https://www.youtube.com/watch?v=pbsQtYRz3Cw" target="_blank" rel="noopener noreferrer">🔗 Walkthrough Source ↗</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. BASKET LITTER -->
+            <div class="gear-card">
+                <div>
+                    <div class="gear-photo-box">
+                        <img
+                            src="../assets/litters/basket-litter.jpg"
+                            data-fallback="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='400' viewBox='0 0 640 400'%3E%3Crect width='640' height='400' fill='%23f8fafc'/%3E%3Crect x='145' y='175' width='350' height='64' rx='24' fill='none' stroke='%230284c7' stroke-width='7'/%3E%3Cline x1='205' y1='175' x2='320' y2='95' stroke='%23ca8a04' stroke-width='5'/%3E%3Cline x1='435' y1='175' x2='320' y2='95' stroke='%23ca8a04' stroke-width='5'/%3E%3Ctext x='320' y='345' fill='%230f172a' font-family='sans-serif' font-size='22' font-weight='bold' text-anchor='middle'%3EBASKET LITTER + BRIDLE%3C/text%3E%3C/svg%3E"
+                            alt="Basket Litter with rescue bridle">
                     </div>
 
                     <h4>Basket Litter (Stokes / Ferno)</h4>
@@ -247,30 +288,14 @@
                 <a class="resource-link" href="https://coastropes.ca/products/skedco-SKED-BASIC-RESCUE-SYSTEM" target="_blank" rel="noopener noreferrer">🔗 Canadian Technical Rescue Litter Reference ↗</a>
             </div>
 
-            <!-- 4. TRAVERSE STRETCHER -->
-            <div class="gear-card">
-                <div>
-                    <div class="gear-photo-box img-missing" data-placeholder="Add Traverse Stretcher photo at ../assets/litters/traverse-stretcher.jpg">
-                        <img src="../assets/litters/traverse-stretcher.jpg" alt="Litter rigged for horizontal highline traverse">
-                    </div>
-
-                    <h4>Traverse Stretcher</h4>
-                    <p>Litter rigged for horizontal span/highline traverses, river crossings, or canyon spans with control lines.</p>
-
-                    <ul class="spec-list">
-                        <li><strong>Primary Roles:</strong> Horizontal highline/span crossings, gorge/water spans, controlled tag-line positioning.</li>
-                        <li><strong>Rigging Checkpoints:</strong> Balance horizontal trim, secure litter attachment points to track/haul/brake lines, and rig two-way control/tag lines.</li>
-                        <li><strong>Watch-Outs:</strong> Account for line sag, dynamic shock/snap loads, and pendular swing near obstacles.</li>
-                    </ul>
-                </div>
-                <a class="resource-link" href="https://skedco.com/product/sked-basic-rescue-system-international-orange/" target="_blank" rel="noopener noreferrer">🔗 Traverse &amp; Litter Rigging Reference ↗</a>
-            </div>
-
             <!-- 5. HELICOPTER RESCUE SLING -->
             <div class="gear-card">
                 <div>
-                    <div class="gear-photo-box img-missing" data-placeholder="Add Helicopter Rescue Sling photo at ../assets/litters/rescue-sling.jpg">
-                        <img src="../assets/litters/rescue-sling.jpg" alt="Helicopter rescue sling extraction setup">
+                    <div class="gear-photo-box">
+                        <img
+                            src="../assets/litters/rescue-sling.jpg"
+                            data-fallback="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='400' viewBox='0 0 640 400'%3E%3Crect width='640' height='400' fill='%23f8fafc'/%3E%3Cpath d='M235 215 Q320 285 405 215 L380 165 L260 165 Z' fill='%23dc2626' fill-opacity='0.25' stroke='%23dc2626' stroke-width='5'/%3E%3Cline x1='320' y1='55' x2='320' y2='135' stroke='%230f172a' stroke-width='6'/%3E%3Ctext x='320' y='345' fill='%230f172a' font-family='sans-serif' font-size='22' font-weight='bold' text-anchor='middle'%3EHELICOPTER RESCUE SLING%3C/text%3E%3C/svg%3E"
+                            alt="Helicopter rescue sling extraction setup">
                     </div>
 
                     <h4>Helicopter Rescue Sling ("Diaper" Sling)</h4>
@@ -334,20 +359,17 @@
             });
         });
 
+        // Prefer local ../assets/litters/ files when present; use inline fallback if missing
         document.querySelectorAll('.gear-photo-box img').forEach((img) => {
-            const box = img.closest('.gear-photo-box');
-            if (!box) return;
-            if (img.complete && img.naturalWidth > 0) {
-                box.classList.remove('img-missing');
+            const fallback = img.getAttribute('data-fallback');
+            if (!fallback) return;
+            img.addEventListener('error', function onImgError() {
+                img.removeEventListener('error', onImgError);
+                img.src = fallback;
+            });
+            if (img.complete && img.naturalWidth === 0) {
+                img.src = fallback;
             }
-            img.addEventListener('load', () => {
-                if (img.naturalWidth > 0) {
-                    box.classList.remove('img-missing');
-                }
-            });
-            img.addEventListener('error', () => {
-                box.classList.add('img-missing');
-            });
         });
     </script>
 </body>
