@@ -1,961 +1,289 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rescue Medical Reference — SFA / EMR / PCP / ACP</title>
-  <style>
-    :root {
-      --bg: #0c1015;
-      --surface: #141a22;
-      --surface-2: #1b232e;
-      --border: #2a3544;
-      --text: #eef2f6;
-      --muted: #9aa7b8;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
-      --warn: #f59e0b;
-      --warn-soft: rgba(245, 158, 11, 0.14);
-      --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.14);
-      --ok: #22c55e;
-      --radius: 10px;
-      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      padding: 0 0 4rem;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      line-height: 1.5;
-    }
-
-    header.top-bar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(12, 16, 21, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 0.9rem 1rem;
-    }
-
-    .wrap {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 0 1rem;
-    }
-
-    .header-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      letter-spacing: -0.01em;
-    }
-
-    .sub {
-      margin: 0.15rem 0 0;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .scope-switcher {
-      display: inline-flex;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 3px;
-      gap: 3px;
-    }
-
-    .scope-btn {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-family: var(--font-mono);
-      font-weight: 700;
-      font-size: 0.85rem;
-      padding: 0.45rem 0.8rem;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .scope-btn:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .scope-btn[aria-pressed="true"] {
-      background: var(--accent);
-      color: #061018;
-    }
-
-    .scope-banner {
-      margin-top: 1.1rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 0.9rem 1rem;
-    }
-
-    .scope-banner-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.35rem;
-    }
-
-    .badge {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 0.15rem 0.5rem;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-
-    .badge.warn {
-      background: var(--warn-soft);
-      color: var(--warn);
-      border-color: rgba(245, 158, 11, 0.35);
-    }
-
-    .badge.danger {
-      background: var(--danger-soft);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.35);
-    }
-
-    .scope-summary {
-      margin: 0;
-      font-size: 0.92rem;
-      color: var(--text);
-    }
-
-    .scope-note {
-      margin: 0.35rem 0 0;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    main {
-      margin-top: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.1rem;
-    }
-
-    section.card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.1rem 1.15rem;
-    }
-
-    .card-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 0.5rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.6rem;
-      margin-bottom: 0.85rem;
-    }
-
-    .card-head h2 {
-      margin: 0;
-      font-size: 1.08rem;
-    }
-
-    .step-tag {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .lead {
-      margin: 0 0 0.85rem;
-      color: var(--text);
-      font-size: 0.95rem;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 0.8rem;
-      margin-top: 0.75rem;
-    }
-
-    .sub-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.8rem 0.9rem;
-    }
-
-    .sub-box h3 {
-      margin: 0 0 0.45rem;
-      font-size: 0.95rem;
-      color: var(--accent);
-    }
-
-    ul.clean {
-      margin: 0;
-      padding-left: 1.15rem;
-    }
-
-    ul.clean li {
-      margin-bottom: 0.38rem;
-      font-size: 0.9rem;
-    }
-
-    ul.clean li:last-child {
-      margin-bottom: 0;
-    }
-
-    .callout {
-      margin-top: 0.8rem;
-      padding: 0.7rem 0.85rem;
-      border-radius: 8px;
-      background: var(--warn-soft);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      font-size: 0.88rem;
-    }
-
-    .callout strong {
-      color: var(--warn);
-    }
-
-    .media-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 0.85rem;
-      margin: 0.85rem 0;
-    }
-
-    .media-placeholder {
-      border: 1.5px dashed #475569;
-      background: rgba(15, 23, 42, 0.65);
-      border-radius: 8px;
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-height: 155px;
-    }
-
-    .media-placeholder .ph-type {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      margin-bottom: 0.25rem;
-    }
-
-    .media-placeholder .ph-title {
-      font-weight: 700;
-      font-size: 0.95rem;
-      margin-bottom: 0.25rem;
-    }
-
-    .media-placeholder .ph-desc {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin: 0;
-    }
-
-    .mnemonic-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.55rem;
-      margin-top: 0.5rem;
-    }
-
-    .mnemonic-item {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.5rem 0.65rem;
-      font-size: 0.85rem;
-    }
-
-    .mnemonic-letter {
-      font-family: var(--font-mono);
-      font-weight: 700;
-      color: var(--accent);
-      margin-right: 0.35rem;
-    }
-
-    footer.page-foot {
-      margin-top: 1.5rem;
-      font-size: 0.8rem;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
-      padding-top: 0.85rem;
-    }
-
-    @media print {
-      header.top-bar { position: static; background: #fff; color: #000; border-bottom: 1px solid #ccc; }
-      body { background: #fff; color: #000; }
-      section.card, .sub-box, .scope-banner, .mnemonic-item { background: #fff; color: #000; border-color: #bbb; }
-      .scope-btn[aria-pressed="true"] { background: #222; color: #fff; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field Medical &amp; Alberta Scopes — Canadian Technical Rescue Hub</title>
+    <link rel="stylesheet" href="../shared/hub.css">
+    <style>
+        .cheat-table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.84rem; }
+        .cheat-table th, .cheat-table td { padding: 0.7rem; border: 1px solid var(--border-color); text-align: left; vertical-align: top; line-height: 1.4; }
+        .cheat-table th { background-color: rgba(9, 13, 22, 0.85); color: var(--accent-cyan); }
+        .weakest-list { list-style-type: none; margin-top: 0.5rem; }
+        .weakest-item { padding: 0.7rem; margin-bottom: 0.45rem; background-color: rgba(9, 13, 22, 0.55); border-left: 3px solid var(--accent-yellow); border-radius: 6px; font-size: 0.88rem; line-height: 1.4; }
+        .media-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 0.75rem; }
+        .media-box { background-color: rgba(9, 13, 22, 0.55); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.85rem; }
+        .gear-photo-box {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            background: #f8fafc;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+        }
+        .gear-photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 0.35rem;
+            display: block;
+        }
+        .video-panel {
+            margin-top: 0.85rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        .yt-facade {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #020617;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+        .yt-facade-btn {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            border: 0;
+            background: #020617;
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .yt-facade-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .yt-play-pill {
+            position: absolute;
+            background: rgba(15, 23, 42, 0.9);
+            color: #f8fafc;
+            border: 1px solid rgba(56, 189, 248, 0.6);
+            border-radius: 999px;
+            padding: 0.55rem 1rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+        }
+        .yt-facade iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+        }
+        .timestamp-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.55rem;
+        }
+        .ts-btn {
+            background: rgba(56, 189, 248, 0.14);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 6px;
+            padding: 0.3rem 0.6rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .ts-btn:hover {
+            background: rgba(56, 189, 248, 0.26);
+        }
+        .video-links-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.65rem;
+            font-size: 0.8rem;
+        }
+    </style>
 </head>
 <body>
-  <header class="top-bar">
-    <div class="wrap">
-      <div class="header-row">
-        <div>
-          <h1>Rescue Medical Reference</h1>
-          <p class="sub">Stateless field guide • Alberta scope framing (SFA / EMR / PCP / ACP)</p>
+    <header>
+        <h1><a href="../index.html">Canadian Technical Rescue Hub</a></h1>
+        <div class="header-nav">
+            <a class="nav-pill" href="../index.html">← Rescue Hub</a>
+            <span style="font-size: 0.82rem; color: var(--accent-cyan); font-weight: 600;">Field Medical &amp; Scopes</span>
         </div>
-        <div class="scope-switcher" role="group" aria-label="Select clinical scope of practice">
-          <button type="button" class="scope-btn" data-scope="SFA" aria-pressed="true">SFA</button>
-          <button type="button" class="scope-btn" data-scope="EMR" aria-pressed="false">EMR</button>
-          <button type="button" class="scope-btn" data-scope="PCP" aria-pressed="false">PCP</button>
-          <button type="button" class="scope-btn" data-scope="ACP" aria-pressed="false">ACP</button>
+    </header>
+
+    <main>
+        <div style="margin-bottom: 1.2rem;">
+            <h2 style="color: var(--accent-cyan); font-size: 1.32rem;">Field Medical &amp; Alberta Scopes</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Hemorrhage control kit, START triage, WMA wilderness care, hypothermia wrap, mechanical CPR in litters, core care plans, and Alberta scopes.</p>
         </div>
-      </div>
-    </div>
-  </header>
 
-  <div class="wrap">
-    <div class="scope-banner" id="scope-banner">
-      <div class="scope-banner-top">
-        <span class="badge" id="scope-badge">SFA — STANDARD FIRST AID</span>
-        <span class="badge warn" id="scope-authority">OHS INTERMEDIATE TIER (CSA Z1210 / Z1220)</span>
-      </div>
-      <p class="scope-summary" id="scope-summary"></p>
-      <p class="scope-note" id="scope-note"></p>
-    </div>
+        <div class="card">
+            <h3>Hemorrhage Control Kit Contents</h3>
+            <div class="glossary-grid">
+                <div class="glossary-item"><strong>Windlass Tourniquets</strong> Severe extremity arterial bleeding control.</div>
+                <div class="glossary-item"><strong>Hemostatic Gauze</strong> Wound packing for deep/junctional bleeding with direct pressure.</div>
+                <div class="glossary-item"><strong>Compressed / Rolled Gauze &amp; Bandages</strong> Pressure dressings and securement.</div>
+                <div class="glossary-item"><strong>Chest Seals</strong> Vented/non-vented seals for open chest wounds.</div>
+                <div class="glossary-item"><strong>Thermal Blanket &amp; Trauma Shears</strong> Hypothermia prevention and clothing access.</div>
+            </div>
+        </div>
 
-    <main id="content-root"></main>
+        <div class="card">
+            <h3>START Triage &amp; WMA Wilderness Care</h3>
+            <ul class="weakest-list">
+                <li class="weakest-item"><strong>BLACK:</strong> Deceased / apneic after airway positioning.</li>
+                <li class="weakest-item" style="border-left-color: var(--accent-red);"><strong>RED:</strong> Immediate — RR &gt;30, delayed perfusion/CRT, or cannot follow simple commands.</li>
+                <li class="weakest-item" style="border-left-color: var(--accent-yellow);"><strong>YELLOW:</strong> Delayed — serious injuries but stable enough to wait.</li>
+                <li class="weakest-item" style="border-left-color: var(--accent-green);"><strong>GREEN:</strong> Minor / walking wounded.</li>
+                <li class="weakest-item"><strong>WMA Wilderness Approach:</strong> Long-evacuation patient monitoring, serial vitals, insulation, and hydration/nutrition planning.</li>
+            </ul>
+        </div>
 
-    <footer class="page-foot">
-      Stateless reference tool — no data is saved or transmitted. Always follow local medical control, Alberta College of Paramedics standards, Alberta OHS regulations, and agency protocols.
-    </footer>
-  </div>
+        <div class="card">
+            <h3>Hypothermia Wrap ("Hypo Wrap") &amp; Walkthrough</h3>
+            <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;">
+                Used in the backcountry for mild or severe hypothermia—or for any injured patient who isn't moving around enough to stay warm—by combining ground/sleeping bag insulation, optional vapor barrier/diaper prep, a tensioned daisy-chain rope weave, and a protective hood.
+            </p>
+            <div class="media-card-grid">
+                <div class="media-box">
+                    <div class="gear-photo-box">
+                        <img src="hypowrap.jpg" alt="Hypothermia wrap patient insulation system">
+                    </div>
+                    <h4>Hypo Wrap Setup Reference</h4>
+                    <ul class="weakest-list">
+                        <li class="weakest-item"><strong>Rope Weave &amp; Base:</strong> Tie a stopper/end knot on a long rope, weave back and forth along body length with wide grab loops, lay a large tarp (keep top/inside dry in rain/snow), and add foam/sleeping pad insulation plus sleeping bag(s).</li>
+                        <li class="weakest-item"><strong>Vapor Barrier &amp; "Burrito" Wrap:</strong> Optionally use a garbage-bag diaper and vapor barrier inside the sleeping bag, leave arms free near the chest for comfort/face access, and wrap the tarp like a burrito while shedding precipitation.</li>
+                        <li class="weakest-item"><strong>Daisy Chain &amp; Hood:</strong> Pull slack tight and daisy-chain rope bends back and forth up to the head, tying off at the top; form a hood with a SAM splint or sturdy stick and tuck/unroll as needed while keeping breathing clear.</li>
+                    </ul>
+                </div>
 
-  <script>
-    (function () {
-      const SCOPES = {
-        SFA: {
-          label: "SFA — STANDARD FIRST AID",
-          authority: "OHS INTERMEDIATE FIRST AID TIER",
-          summary: "Focuses on scene safety, basic responsiveness (AVPU), life-threatening bleeding control, CPR/AED, thermal protection, and early activation of EMS or technical rescue.",
-          note: "Alberta context: Aligns with workplace Intermediate First Aid training standards (CSA Z1210) within workplace first aid limits; escalate early for medical/ALS care."
-        },
-        EMR: {
-          label: "EMR — EMERGENCY MEDICAL RESPONDER",
-          authority: "REGULATED DESIGNATION (AB COLLEGE OF PARAMEDICS)",
-          summary: "Builds on first aid with basic airway adjuncts (OPA/NPA), suction, manual/BVM ventilations, supplemental oxygen, wound packing, patient packaging, and structured transport readiness.",
-          note: "Alberta context: Regulated under the Alberta College of Paramedics and governed by agency protocols and medical direction."
-        },
-        PCP: {
-          label: "PCP — PRIMARY CARE PARAMEDIC",
-          authority: "REGULATED DESIGNATION (AB COLLEGE OF PARAMEDICS)",
-          summary: "Expands into supraglottic airways, cardiac monitoring/defibrillation, glucometry, vascular access/fluids where authorized, and protocol-approved medications and symptom relief.",
-          note: "Alberta context: Regulated PCP practice permit and approved clinical standards/protocols determine specific medications and procedures."
-        },
-        ACP: {
-          label: "ACP — ADVANCED CARE PARAMEDIC",
-          authority: "REGULATED DESIGNATION (AB COLLEGE OF PARAMEDICS)",
-          summary: "Adds advanced airway management, advanced resuscitation and hemodynamic/pharmacologic interventions, invasive chest/vascular procedures per protocol, and intensive critical-care stabilization.",
-          note: "Alberta context: Regulated ACP practice permit, endorsements, and medical control/clinical guidelines govern advanced interventions."
+                <div class="media-box">
+                    <h4>Boreal River Rescue — Hypo Wrap Video</h4>
+                    <p style="color: var(--text-muted); font-size: 0.84rem; line-height: 1.4; margin-top: 0.35rem;">
+                        Instructor Alex Traynor demonstrates when to use a hypo wrap, pre-weaving the rope, insulating and wrapping the patient, securing with a daisy chain, and building the hood.
+                    </p>
+                    <div class="video-panel">
+                        <div id="hypowrap-yt-facade" class="yt-facade" data-video-id="DVYydzin79c" data-title="How to do a hypothermia wrap (hypo wrap)">
+                            <button type="button" class="yt-facade-btn" data-start="0" aria-label="Play How to do a hypothermia wrap video">
+                                <img src="https://i.ytimg.com/vi/DVYydzin79c/hqdefault.jpg" alt="How to do a hypothermia wrap video thumbnail">
+                                <span class="yt-play-pill">▶ Load &amp; Play Setup Video</span>
+                            </button>
+                        </div>
+
+                        <div class="timestamp-bar" role="group" aria-label="Hypo wrap video timestamps">
+                            <button type="button" class="ts-btn" data-facade="hypowrap-yt-facade" data-start="0">0:00 Intro &amp; Rope Weave</button>
+                            <button type="button" class="ts-btn" data-facade="hypowrap-yt-facade" data-start="38">0:38 Insulation &amp; Wrap</button>
+                            <button type="button" class="ts-btn" data-facade="hypowrap-yt-facade" data-start="129">2:09 Daisy Chain</button>
+                            <button type="button" class="ts-btn" data-facade="hypowrap-yt-facade" data-start="168">2:48 Protective Hood</button>
+                        </div>
+
+                        <div class="video-links-row">
+                            <a class="resource-link" href="https://www.youtube.com/watch?v=DVYydzin79c" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube ↗</a>
+                            <a class="resource-link" href="https://rescue.borealriver.com/blogs/medical/11-steps-to-do-a-hypo-wrap" target="_blank" rel="noopener noreferrer">🔗 Boreal River 11 Steps ↗</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Mechanical CPR in a Stokes Basket &amp; Critical Hazard Watch-Outs</h3>
+            <ul class="weakest-list">
+                <li class="weakest-item" style="border-left-color: var(--accent-cyan);"><strong>CPR in a Stokes Basket:</strong> The most effective way to perform CPR in a Stokes basket is via a mechanical CPR device like the LUCAS or ZOLL AutoPulse, maintaining consistent chest compressions when space, terrain, or litter movement makes manual compressions impractical or unsafe.</li>
+            </ul>
+            <div class="media-card-grid">
+                <div class="media-box">
+                    <div class="gear-photo-box">
+                        <img src="lucas3.jpg" alt="LUCAS mechanical CPR device setup">
+                    </div>
+                    <h4>Mechanical CPR (LUCAS / ZOLL AutoPulse)</h4>
+                    <p style="color: var(--text-muted); font-size: 0.84rem; line-height: 1.4;">
+                        Prioritize device alignment, backboard/litter stability, battery readiness, and securing the patient/device cleanly before moving a Stokes basket over steep, rough, or confined terrain.
+                    </p>
+                </div>
+
+                <div class="media-box">
+                    <div class="gear-photo-box">
+                        <img src="diamondofdeath.jpg" alt="Diamond of death rigging hazard diagram">
+                    </div>
+                    <h4>"Diamond of Death" Rigging Hazard</h4>
+                    <p style="color: var(--text-muted); font-size: 0.84rem; line-height: 1.4;">
+                        Keep this critical rigging hazard in mind during rescue operations: wide angles between anchor legs or bridle lines can amplify forces dramatically and compromise load stability.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Alberta Scope Overview (SFA to ACP)</h3>
+            <table class="cheat-table">
+                <tr><th>Level</th><th>Typical Capabilities</th></tr>
+                <tr><td><strong>Standard First Aid (SFA)</strong></td><td>CPR/AED, bleeding control, splinting, basic assessment.</td></tr>
+                <tr><td><strong>AFA / OFR</strong></td><td>Supplemental O2, airway adjuncts, wound packing, tourniquets, spinal motion restriction.</td></tr>
+                <tr><td><strong>Primary Care Paramedic (PCP)</strong></td><td>Supraglottic airway, IV access, authorized symptom-relief medications.</td></tr>
+                <tr><td><strong>Advanced Care Paramedic (ACP)</strong></td><td>Advanced airway/intubation, IV/IO medications, advanced resuscitation/procedures per protocols.</td></tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>Core Care Plans</h3>
+            <ul class="weakest-list">
+                <li class="weakest-item"><strong>Hypothermia:</strong> Handle gently, insulate from ground/wind, use vapor barrier, rewarm per protocol.</li>
+                <li class="weakest-item"><strong>Hyperthermia:</strong> Move to shade/cool environment, active cooling, rehydrate if alert.</li>
+                <li class="weakest-item"><strong>Drowning:</strong> Airway/ventilation/CPR priority, treat hypothermia and hypoxia.</li>
+                <li class="weakest-item"><strong>Burns:</strong> Cool water cooling (avoid ice), clean dry sterile dressing, prevent hypothermia.</li>
+                <li class="weakest-item"><strong>Suspension Trauma ("Harness Hang"):</strong> Gentle extrication, avoid sudden flat positioning if symptomatic, monitor closely.</li>
+                <li class="weakest-item"><strong>Pain Management:</strong> Splint/immobilize, monitor vitals, administer authorized analgesia per scope.</li>
+            </ul>
+        </div>
+    </main>
+
+    <script>
+        function loadYouTubeEmbed(facadeEl, startSeconds) {
+            if (!facadeEl) return;
+            const videoId = facadeEl.getAttribute('data-video-id');
+            if (!videoId) return;
+            const iframeTitle = facadeEl.getAttribute('data-title') || 'Rescue Setup Video';
+            const startParam = Number.isFinite(startSeconds) && startSeconds >= 0 ? `&start=${Math.floor(startSeconds)}` : '';
+            const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0${startParam}`;
+
+            let iframe = facadeEl.querySelector('iframe');
+            if (!iframe) {
+                iframe = document.createElement('iframe');
+                iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+                iframe.allowFullscreen = true;
+                iframe.title = iframeTitle;
+                facadeEl.innerHTML = '';
+                facadeEl.appendChild(iframe);
+            }
+            iframe.src = src;
         }
-      };
 
-      const DATA = {
-        loc: {
-          step: "01",
-          title: "Primary Assessment & LOC (AVPU)",
-          lead: {
-            SFA: "Check scene hazards first, then quickly assess responsiveness using AVPU (Alert, Verbal, Pain, Unresponsive) while calling for emergency help.",
-            EMR: "Establish scene safety and spinal/environmental hazards, assess AVPU, and immediately identify life threats alongside primary survey priorities.",
-            PCP: "Perform rapid scene/primary assessment using AVPU to gauge mental status and perfusion early, linking altered responsiveness to hypoxia, shock, metabolic/environmental states, or trauma.",
-            ACP: "Integrate AVPU with rapid neurologic, respiratory, and hemodynamic triage—treating altered mental status as critical physiology until hypoxia, shock, hypoglycemia, or intracranial pathology is ruled out or managed."
-          },
-          bullets: {
-            SFA: [
-              "Alert: Awake, eyes open, tracking; Verbal: responds to voice; Pain: responds only to physical stimulus; Unresponsive: no response.",
-              "Any drop from Alert or sudden confusion is an immediate red flag requiring urgent medical/rescue escalation.",
-              "Protect the head/neck and keep the patient warm and still if trauma or cold exposure is suspected."
-            ],
-            EMR: [
-              "Pair AVPU with immediate ABC checks and early oxygen/suction/adjunct readiness.",
-              "Treat sudden agitation, lethargy, or unresponsiveness as potential hypoxia, hypoperfusion, head injury, or cold/heat stress.",
-              "Reassess AVPU frequently—especially before and after moving or packaging the patient."
-            ],
-            PCP: [
-              "Use AVPU trends alongside vitals, SpO2, blood glucose, and skin perfusion to catch early decompensation.",
-              "Differentiate primary neurologic events from reversible causes like hypoglycemia, hypoxia, or hypoperfusion.",
-              "Document baseline and serial LOC changes clearly for transfer of care."
-            ],
-            ACP: [
-              "Correlate AVPU/GCS trajectory with ventilation/oxygenation adequacy, blood pressure/perfusion, and suspected intracranial or metabolic drivers.",
-              "Anticipate airway loss early in patients dropping toward Pain or Unresponsive.",
-              "Expedite definitive care or critical-care transport for unexplained or worsening neurologic decline."
-            ]
-          },
-          consideration: {
-            SFA: "Altered mental status is rarely 'just being tired' in a rescue setting—treat it as a serious warning sign.",
-            EMR: "Do not delay airway/bleeding control or cold-weather protection while gathering a long history on an altered patient.",
-            PCP: "Always pair an altered AVPU finding with oxygen assessment and point-of-care glucose testing when available.",
-            ACP: "In polytrauma or cold/hypoxic rescues, assume compounding causes of altered LOC until corrected."
-          }
-        },
-
-        lifethreats: {
-          step: "02",
-          title: "Immediate Life Threats: Hemorrhage, Airway, Breathing & Compressions",
-          lead: {
-            SFA: "Address catastrophic bleeding, open the airway, support breathing, and start chest compressions + AED as soon as life threats are identified.",
-            EMR: "Manage life threats rapidly in sequence using direct pressure/tourniquets, airway adjuncts/suction, O2/BVM ventilations, chest seals, and high-quality CPR/AED.",
-            PCP: "Execute rapid life-threat stabilization across hemorrhage, airway, ventilation/oxygenation, and cardiac arrest resuscitation per PCP clinical protocols.",
-            ACP: "Deliver time-critical resuscitation across severe hemorrhage, airway, breathing, and arrest care—escalating to advanced airway, invasive/pharmacologic interventions, and critical-care resuscitation per protocol."
-          },
-          submodules: [
-            {
-              heading: "Hemorrhage Control",
-              items: {
-                SFA: [
-                  "Apply firm direct pressure immediately over severe external bleeding; use a commercial tourniquet on severe limb bleeding if direct pressure isn't controlling it or hazards demand rapid control.",
-                  "Note the time a tourniquet is applied; do not loosen it yourself once applied."
-                ],
-                EMR: [
-                  "Combine direct pressure, wound packing (plain or hemostatic gauze where stocked), pressure dressings, and extremity tourniquets.",
-                  "Check distal pulse/perfusion after tourniquet placement and watch for hidden bleeding or cold-induced coagulopathy."
-                ],
-                PCP: [
-                  "Use tourniquets and hemostatic wound packing early for major extremity or junctional/deep bleeding, and monitor for hemorrhagic shock.",
-                  "Support perfusion and normothermia per protocol; prepare for rapid transport or trauma escalation."
-                ],
-                ACP: [
-                  "Control severe hemorrhage aggressively while addressing shock resuscitation, acidosis/coagulopathy risks, and hemodynamic support per protocol.",
-                  "Reassess tourniquets/dressings continuously during extraction and transport."
-                ]
-              }
-            },
-            {
-              heading: "Airway",
-              items: {
-                SFA: [
-                  "Open the airway (head-tilt/chin-lift, or jaw thrust if neck/spine injury is suspected) and clear obvious obstructions safely.",
-                  "Position an unresponsive breathing patient onto their side (recovery position) when safe to protect against fluids/vomitus."
-                ],
-                EMR: [
-                  "Use manual airway maneuvers, suctioning, and oropharyngeal (OPA) or nasopharyngeal (NPA) airways as indicated and tolerated.",
-                  "Maintain airway patency during litter/harness movement and watch for secretions or vomitus."
-                ],
-                PCP: [
-                  "Pair suction and OPA/NPA adjuncts with supraglottic airway (SGA) placement when indicated by protocol.",
-                  "Monitor waveform capnography (EtCO2) where available and reassess placement after any patient movement."
-                ],
-                ACP: [
-                  "Manage complex airways using suction, adjuncts, SGA, or endotracheal intubation / advanced airway techniques per ACP scope and protocol.",
-                  "Verify and continuously monitor airway placement and EtCO2 through extrication and transport."
-                ]
-              }
-            },
-            {
-              heading: "Breathing",
-              items: {
-                SFA: [
-                  "Check for normal breathing; apply a chest seal/dressing to open chest wounds if trained/equipped and watch for worsening breathing distress.",
-                  "Provide rescue breaths when indicated (such as drowning/respiratory arrest) and summon EMS immediately."
-                ],
-                EMR: [
-                  "Administer supplemental oxygen and assist ventilations with a BVM when breathing is inadequate or absent.",
-                  "Apply vented/non-vented chest seals as trained and monitor closely for signs of worsening respiratory distress or tension."
-                ],
-                PCP: [
-                  "Deliver titrated or high-flow oxygen, BVM/SGA ventilations, and chest seal management; monitor SpO2, respiratory rate/effort, and EtCO2.",
-                  "Avoid hyperventilating; watch for barotrauma, gastric distension, or deteriorating perfusion."
-                ],
-                ACP: [
-                  "Provide advanced oxygenation and ventilation management, monitor EtCO2/SpO2/work of breathing, and perform needle/finger thoracostomy or advanced thoracic care where authorized by protocol.",
-                  "Adjust ventilation strategy carefully in shock, severe hypothermia, or post-submersion patients."
-                ]
-              }
-            },
-            {
-              heading: "Chest Compressions",
-              items: {
-                SFA: [
-                  "Start chest compressions immediately for an unresponsive patient not breathing normally, and apply an AED as soon as available.",
-                  "Keep interruptions short and rotate compressors to maintain quality during rescue."
-                ],
-                EMR: [
-                  "Deliver high-quality chest compressions on a firm surface with early AED/defibrillation and BVM ventilations.",
-                  "Plan extrication carefully—compressions in tight rope/vertical or rough terrain require team coordination."
-                ],
-                PCP: [
-                  "Maintain high-quality CPR, early defibrillation/rhythm check per protocol, airway/ventilation coordination, and reversible-cause awareness.",
-                  "Factor environmental temperature and extraction logistics into resuscitation pacing."
-                ],
-                ACP: [
-                  "Lead advanced cardiac arrest resuscitation—integrating high-quality compressions, defibrillation/pacing, advanced airway, and protocol medications/resuscitation decisions.",
-                  "Account for severe hypothermia, submersion, and trauma nuances before terminating or modifying resuscitation."
-                ]
-              }
-            }
-          ],
-          consideration: {
-            SFA: "In cold or technical rescue environments, start life-saving bleeding control and CPR/AED right away without waiting for gear to be 'perfect.'",
-            EMR: "Every time you move or package a patient, re-check airway patency, breathing adequacy, and tourniquet/bleeding control.",
-            PCP: "Cold tissues and hypoperfusion impair clotting and alter drug/resuscitation response—keep hemorrhage control and warming tied together.",
-            ACP: "Movement during rescue of a cold or critically unstable patient can precipitate dysrhythmias or hemodynamic collapse—coordinate extrication deliberately."
-          }
-        },
-
-        shockDiamond: {
-          step: "03",
-          title: "Shock / Perfusion & Diamond of Death",
-          lead: {
-            SFA: "Watch for signs of shock (pale/cool/clammy skin, weakness, confusion, fast breathing/pulse) after bleeding or injury, control bleeding, and keep the patient warm and calm.",
-            EMR: "Identify hypoperfusion early, stop ongoing bleeding, support oxygenation/warmth, and expedite evacuation before shock progresses.",
-            PCP: "Recognize compensated vs. decompensated shock early using perfusion signs, vitals, and clinical context; manage bleeding, oxygenation, and protocol fluids/medications while preventing hypothermia.",
-            ACP: "Target early shock recognition and reversal across hypovolemic, distributive, cardiogenic, or obstructive pathways—actively countering the Diamond of Death during resuscitation and transport."
-          },
-          bullets: {
-            SFA: [
-              "Shock often shows up as anxiety, restlessness, paleness, or dizziness before blood pressure drops noticeably.",
-              "Keep the patient lying down if safe, insulate them from the ground/cold, and do not give food or drink if surgery/transport is likely."
-            ],
-            EMR: [
-              "Monitor skin temperature/color, mental status, pulse, and breathing trends for worsening hypoperfusion.",
-              "Prevent heat loss early—shocked patients lose heat fast even in mild outdoor conditions."
-            ],
-            PCP: [
-              "Track perfusion indicators (mental status, skin, pulse, BP, capillary refill, SpO2/EtCO2) and address underlying causes within PCP scope.",
-              "Avoid over-exposing the patient during assessment; protect against cold-induced coagulopathy and acidosis."
-            ],
-            ACP: [
-              "Evaluate hemodynamic status, perfusion markers, and metabolic/respiratory drivers; apply advanced shock resuscitation and temperature preservation per protocol.",
-              "Limit prolonged cold exposure and uncontrolled bleeding that accelerate metabolic acidosis and coagulopathy."
-            ]
-          },
-          diamond: {
-            title: "The Diamond of Death (Why Cold + Bleeding Compound Fast)",
-            text: "In severe trauma and rescue scenarios, hypothermia, metabolic acidosis, and coagulopathy feed into each other alongside shock/hypoperfusion: poor perfusion starves tissues of oxygen (driving acidosis), cold slows clotting enzymes and worsens bleeding (coagulopathy), and blood loss/shock drops heat production (hypothermia). Breaking any leg of the cycle—especially stopping bleeding and preventing heat loss—helps protect the rest."
-          }
-        },
-
-        hypoWrap: {
-          step: "04",
-          title: "Hypothermia Wrap (Field Packaging & Insulation)",
-          lead: {
-            SFA: "A hypothermia wrap layers insulation around the patient so they stop losing body heat to cold air, wet clothing, and the ground while waiting for rescue or transport.",
-            EMR: "A structured hypothermia wrap isolates the patient from conductive ground chill, wind, and moisture while preserving airway/bleeding access and preparing for litter/evacuation movement.",
-            PCP: "A hypothermia wrap is a core physiological intervention for trauma, shock, and cold-environment patients—limiting conductive, convective, and evaporative heat loss during assessment and transport.",
-            ACP: "In critical rescue and trauma, an effective hypothermia wrap protects against cold-induced coagulopathy, dysrhythmia risk, and metabolic stress during prolonged extrication or transport."
-          },
-          media: [
-            {
-              type: "Photo Placeholder",
-              title: "Hypothermia Wrap Layers & Rigging",
-              desc: "[PHOTO PLACEHOLDER] Insert diagram or field photo showing ground pad, vapor barrier layer, insulating blanket/sleeping bag layers, head/neck coverage, and outer wind/moisture shell."
-            },
-            {
-              type: "YouTube Placeholder",
-              title: "Field Hypothermia Wrap Walkthrough",
-              desc: "[YOUTUBE PLACEHOLDER] Embed rescue/wilderness walkthrough video demonstrating patient rolling, vapor barrier placement, insulation tucking, and litter/evacuation integration."
-            }
-          ],
-          bullets: {
-            SFA: [
-              "1. Ground layer: Place a sleeping pad, closed-cell foam, or insulated barrier underneath so the cold ground doesn't pull heat out.",
-              "2. Moisture/vapor & insulation layers: Remove/cut wet outer layers if safe, wrap with a vapor/reflective barrier and thick blankets or sleeping bags, and cover the head/neck.",
-              "3. Outer shell: Add a windproof/waterproof tarp or outer layer to block wind and rain/snow."
-            ],
-            EMR: [
-              "Layer ground insulation, vapor barrier, thermal insulation (blankets/sleeping bag/active-safe wraps), and wind/moisture shell while keeping airway and critical wounds accessible.",
-              "Log-roll gently as a unit if spinal precautions apply, and secure the wrapped patient cleanly inside a rescue litter/sled."
-            ],
-            PCP: [
-              "Use a multi-layer wrap (ground barrier, vapor barrier, thick thermal insulation, wind/waterproof outer layer) to prevent ongoing heat loss in trauma, shock, or prolonged extrications.",
-              "Ensure monitoring leads, SpO2/EtCO2 lines, and vascular access remain manageable without opening the wrap to cold drafts."
-            ],
-            ACP: [
-              "Deploy comprehensive thermal wrap insulation early in major trauma, shock, or cold-weather rescues to mitigate the Diamond of Death.",
-              "Coordinate wrap configuration with airway/resuscitation access and gentle handling to reduce cold-irritability dysrhythmia risk."
-            ]
-          },
-          consideration: {
-            SFA: "Handle a cold patient gently—avoid rough shaking or bouncing during moves, and don't wait until they're shivering violently to start insulating.",
-            EMR: "Keep insulation dry; wet fabric or ground contact strips body heat rapidly even above freezing.",
-            PCP: "Do not delay evacuation for slow field rewarming—insulate, package, and move toward definitive care.",
-            ACP: "Avoid abrupt postural shifts or rough agitation in moderate-to-severe hypothermia where myocardial irritability is heightened."
-          }
-        },
-
-        environmental: {
-          step: "05",
-          title: "Environmental & Rescue Emergencies: Hypothermia, Hyperthermia, Frostbite & Drowning",
-          lead: {
-            SFA: "Environmental emergencies shift quickly from uncomfortable to life-threatening—spot the pattern early, protect the patient from further exposure, and get advanced help.",
-            EMR: "Differentiate thermal and submersion emergencies at the scene, manage airway/breathing/circulation and exposure, and package for safe extraction.",
-            PCP: "Assess environmental exposure alongside physiological signs, manage oxygenation/airway/perfusion/temperature per protocol, and watch for delayed deterioration.",
-            ACP: "Manage complex thermal and submersion emergencies with aggressive physiological support, rhythm/hemodynamic vigilance, and tailored resuscitation/transport decisions."
-          },
-          submodules: [
-            {
-              heading: "Hypothermia",
-              items: {
-                SFA: [
-                  "Mild (alert, shivering) vs. moderate/severe (drowsy/confused, slurred speech, stiff/clumsy, or shivering stops): wrap warmly and handle very gently.",
-                  "Never force fluids into someone who is drowsy, confused, or unable to swallow safely."
-                ],
-                EMR: [
-                  "Distinguish mild vs. moderate/severe hypothermia by mental status and shivering; insulate, shield from wind/ground, and move gently.",
-                  "Be ready for airway or cardiac compromise during movement in moderate-to-severe cases."
-                ],
-                PCP: [
-                  "Assess LOC, core/skin temperature clues, and cardiorespiratory stability; insulate, handle gently, and transport per protocol.",
-                  "Keep in mind cold-induced bradycardia and altered response to standard interventions."
-                ],
-                ACP: [
-                  "Manage severe hypothermia with gentle handling, airway/ventilatory support, and careful rhythm/resuscitation consideration per protocol.",
-                  "Beware of false 'dead' appearance in profound cold—assess thoroughly before making resuscitation decisions."
-                ]
-              }
-            },
-            {
-              heading: "Hyperthermia",
-              items: {
-                SFA: [
-                  "Move the person out of sun/heat into shade or air conditioning; loosen tight gear and cool them (cool wet cloths, fanning, cold packs wrapped in cloth).",
-                  "Confusion, agitation, staggering, or passing out are major red flags—get urgent medical help immediately."
-                ],
-                EMR: [
-                  "Differentiate heat exhaustion (alert/sweaty/fatigued) from heat stroke (altered mental status / CNS dysfunction with high heat load).",
-                  "Begin rapid active cooling (shade, misting/fanning, cold packs at neck/axillae/groin wrapped safely) and manage airway/breathing if LOC drops."
-                ],
-                PCP: [
-                  "Treat altered mental status in a hot environment as heat stroke until proven otherwise; start rapid cooling immediately and monitor vitals/LOC/glucose.",
-                  "Support oxygenation and airway protection if vomiting or obtundation develops."
-                ],
-                ACP: [
-                  "Prioritize rapid cooling and life-threat stabilization in heat stroke to limit CNS and end-organ injury.",
-                  "Monitor hemodynamics, airway, seizures, and metabolic/respiratory status per protocol during transport."
-                ]
-              }
-            },
-            {
-              heading: "Frostbite",
-              items: {
-                SFA: [
-                  "Look for numb, hard/waxy, or pale/bluish areas on fingers, toes, nose, or ears; do NOT rub or massage the area or walk on frozen feet if avoidable.",
-                  "Protect from further cold or bumping and seek medical care."
-                ],
-                EMR: [
-                  "Shield suspected frostbite from friction, pressure, or refreezing; leave blisters intact and pad/splint carefully.",
-                  "Do not attempt field thawing if there is any chance the tissue could refreeze before reaching definitive care."
-                ],
-                PCP: [
-                  "Protect frozen extremities from mechanical trauma and refreezing; document affected anatomy and sensory/perfusion findings.",
-                  "Coordinate care/transport with awareness of tissue-viability and rewarming protocols."
-                ],
-                ACP: [
-                  "Prevent refreezing and secondary mechanical injury; manage pain, perfusion, and transport destination/timing per protocol.",
-                  "Recognize that thawed tissue is fragile and prone to severe pain and reperfusion injury."
-                ]
-              }
-            },
-            {
-              heading: "Drowning",
-              items: {
-                SFA: [
-                  "Rescue safely without creating another victim; once out of the water, check responsiveness and breathing immediately.",
-                  "Give rescue breaths/CPR and use an AED as needed—even someone who coughs and wakes up needs medical evaluation."
-                ],
-                EMR: [
-                  "Prioritize airway clearance/suction, early ventilations/BVM, high-flow oxygen, and CPR/AED as indicated.",
-                  "Warm the patient and watch closely for respiratory distress or vomiting."
-                ],
-                PCP: [
-                  "Focus on reversing hypoxia with oxygen/BVM/SGA and CPR/AED, manage hypothermia, and monitor SpO2/EtCO2/lung sounds closely.",
-                  "Even mild-appearing submersion patients can worsen later—advise/arrange medical evaluation."
-                ],
-                ACP: [
-                  "Target oxygenation, ventilation, lung-protective support, and hypothermia/shock management per protocol.",
-                  "Monitor closely for acute respiratory compromise, aspiration sequelae, and cardiac arrest rhythms."
-                ]
-              }
-            }
-          ],
-          consideration: {
-            SFA: "Never rub frostbitten skin, never give alcohol or caffeine to warm someone up, and always get medical evaluation after near-drowning or heat stroke.",
-            EMR: "Refreezing thawed tissue causes far worse damage than keeping it safely insulated until definitive care.",
-            PCP: "In submersion and cold rescues, hypoxia and hypothermia drive deterioration—keep airway, oxygenation, and insulation front and center.",
-            ACP: "In severe environmental emergencies, physiological thresholds and resuscitation timelines differ from standard normothermic cases—follow protocol closely."
-          }
-        },
-
-        packagingHang: {
-          step: "06",
-          title: "Rescue Packaging & Harness Hang (Suspension Trauma)",
-          lead: {
-            SFA: "When someone hangs motionless in a harness (climbing, work-at-height, or rope rescue), get them down safely and watch for fainting, dizziness, or breathing trouble.",
-            EMR: "Extricate suspended patients promptly, monitor responsiveness and breathing closely, avoid abrupt flat laying if symptomatic, and package securely for evacuation.",
-            PCP: "Coordinate rapid extrication from suspension with continuous airway/breathing/perfusion monitoring, controlled positioning, and trauma/thermal packaging.",
-            ACP: "Manage suspension/extrication rescues with immediate recognition of pre-syncope/shock/trauma, deliberate positioning, and critical-care readiness during lift and transport."
-          },
-          bullets: {
-            SFA: [
-              "Harness hang can restrict blood return and cause lightheadedness, nausea, fainting, or collapse even after rescue.",
-              "Once lowered safely, keep monitoring closely and get medical/EMS help right away—especially if they felt faint or were suspended long."
-            ],
-            EMR: [
-              "Extricate without delay and avoid suddenly laying a symptomatic harness-hang patient completely flat/supine without close monitoring.",
-              "Match packaging (litter, evacuation triangle/sling, or stretcher) to injuries, airway needs, and cold/wind exposure."
-            ],
-            PCP: [
-              "Monitor AVPU, vitals, breathing, and perfusion during and after extrication; stage positioning carefully rather than dumping flat abruptly if symptomatic.",
-              "Secure harness/litter rigging so airway, bleeding control, and hypothermia wrap stay intact during vertical or horizontal moves."
-            ],
-            ACP: [
-              "Anticipate hemodynamic shifts, trauma, and hypothermia during suspension release and hoist/rope extraction.",
-              "Coordinate closely with rope/aviation/rescue teams on patient orientation, airway access, and monitoring during movement."
-            ]
-          },
-          consideration: {
-            SFA: "A person who looks 'fine' the second their feet touch the ground after a harness hang can still deteriorate—keep watching them.",
-            EMR: "Pair patient packaging with thermal protection so a slow haul or hoist doesn't turn a stable patient hypothermic.",
-            PCP: "Check straps, buckles, and litter/sling attachments before tension/lift—never let gear constrict breathing or circulation.",
-            ACP: "Treat harness hang alongside potential blunt trauma, hypoxia, and cold stress rather than in isolation."
-          }
-        },
-
-        mnemonics: {
-          step: "07",
-          title: "Field Assessment Mnemonics: AEIOU-TIPS & STOPEATS",
-          lead: {
-            SFA: "Use these checklists near the end of your quick scan when someone acts confused, passes out, or seems 'off' and the cause isn't obvious—share what you notice with EMS.",
-            EMR: "Use AEIOU-TIPS and STOPEATS as structured memory joggers to spot hidden medical, environmental, or toxic causes of altered mental status and pass clean notes to incoming crews.",
-            PCP: "Use AEIOU-TIPS and STOPEATS to organize differential thinking for altered LOC, guiding focused history, glucose/vitals/ECG checks, and protocol treatment.",
-            ACP: "Use AEIOU-TIPS and STOPEATS as rapid differential prompts for undifferentiated altered mental status or resuscitation puzzles alongside advanced diagnostics and treatments."
-          },
-          aeiou: [
-            { k: "A", v: "Alcohol / Acidosis" },
-            { k: "E", v: "Epilepsy / Environment / Endocrine / Electrolytes" },
-            { k: "I", v: "Insulin (hypo/hyperglycemia)" },
-            { k: "O", v: "Overdose / Oxygen" },
-            { k: "U", v: "Underdose / Uremia" },
-            { k: "T", v: "Trauma / Tumor" },
-            { k: "I", v: "Infection" },
-            { k: "P", v: "Psychogenic / Poisons" },
-            { k: "S", v: "Stroke / Shock" }
-          ],
-          stopeats: [
-            { k: "S", v: "Sugar (blood glucose)" },
-            { k: "T", v: "Temperature (hypo/hyperthermia)" },
-            { k: "O", v: "Oxygen (hypoxia)" },
-            { k: "P", v: "Pressure / Poisons / Psych" },
-            { k: "E", v: "Electrolytes / Environment" },
-            { k: "A", v: "Alcohol / Abuse / Altitude" },
-            { k: "T", v: "Trauma / Toxins" },
-            { k: "S", v: "Seizures / Stroke" }
-          ],
-          consideration: {
-            SFA: "You don't need to diagnose anything—just notice clues like empty bottles, extreme heat/cold, medical alerts, or sudden weakness and report them clearly.",
-            EMR: "Two patients with the same 'confused' look can have completely different causes (like low blood sugar vs. cold exposure vs. head injury).",
-            PCP: "Run through reversible life/brain threats first (oxygen, glucose, perfusion, temperature, toxins) before settling on a single explanation.",
-            ACP: "When a patient doesn't respond as expected to initial therapy, re-scan AEIOU-TIPS and STOPEATS for missed metabolic, toxic, environmental, or structural causes."
-          }
-        }
-      };
-
-      const root = document.getElementById("content-root");
-      const buttons = Array.from(document.querySelectorAll(".scope-btn"));
-      const badgeEl = document.getElementById("scope-badge");
-      const authEl = document.getElementById("scope-authority");
-      const summaryEl = document.getElementById("scope-summary");
-      const noteEl = document.getElementById("scope-note");
-
-      function esc(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function renderList(items) {
-        return `<ul class="clean">${items.map(item => `<li>${esc(item)}</li>`).join("")}</ul>`;
-      }
-
-      function renderMnemonicGrid(entries) {
-        return `<div class="mnemonic-list">${entries
-          .map(e => `<div class="mnemonic-item"><span class="mnemonic-letter">${esc(e.k)}</span>${esc(e.v)}</div>`)
-          .join("")}</div>`;
-      }
-
-      function render(scope) {
-        const sc = SCOPES[scope];
-        badgeEl.textContent = sc.label;
-        authEl.textContent = sc.authority;
-        summaryEl.textContent = sc.summary;
-        noteEl.textContent = sc.note;
-
-        buttons.forEach(btn => {
-          btn.setAttribute("aria-pressed", btn.dataset.scope === scope ? "true" : "false");
+        document.querySelectorAll('.yt-facade-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const facadeEl = btn.closest('.yt-facade');
+                const start = parseFloat(btn.getAttribute('data-start') || '0');
+                loadYouTubeEmbed(facadeEl, start);
+            });
         });
 
-        const d1 = DATA.loc;
-        const d2 = DATA.lifethreats;
-        const d3 = DATA.shockDiamond;
-        const d4 = DATA.hypoWrap;
-        const d5 = DATA.environmental;
-        const d6 = DATA.packagingHang;
-        const d7 = DATA.mnemonics;
-
-        root.innerHTML = `
-          <section class="card" id="sec-loc">
-            <div class="card-head">
-              <h2>${esc(d1.title)}</h2>
-              <span class="step-tag">STEP ${esc(d1.step)} • ${esc(scope)}</span>
-            </div>
-            <p class="lead">${esc(d1.lead[scope])}</p>
-            ${renderList(d1.bullets[scope])}
-            <div class="callout"><strong>Key Consideration:</strong> ${esc(d1.consideration[scope])}</div>
-          </section>
-
-          <section class="card" id="sec-lifethreats">
-            <div class="card-head">
-              <h2>${esc(d2.title)}</h2>
-              <span class="step-tag">STEP ${esc(d2.step)} • ${esc(scope)}</span>
-            </div>
-            <p class="lead">${esc(d2.lead[scope])}</p>
-            <div class="grid-2">
-              ${d2.submodules
-                .map(
-                  sub => `
-                <div class="sub-box">
-                  <h3>${esc(sub.heading)}</h3>
-                  ${renderList(sub.items[scope])}
-                </div>
-              `
-                )
-                .join("")}
-            </div>
-            <div class="callout"><strong>Key Consideration:</strong> ${esc(d2.consideration[scope])}</div>
-          </section>
-
-          <section class="card" id="sec-shock">
-            <div class="card-head">
-              <h2>${esc(d3.title)}</h2>
-              <span class="step-tag">STEP ${esc(d3.step)} • ${esc(scope)}</span>
-            </div>
-            <p class="lead">${esc(d3.lead[scope])}</p>
-            ${renderList(d3.bullets[scope])}
-            <div class="sub-box" style="margin-top: 0.85rem;">
-              <h3>${esc(d3.diamond.title)}</h3>
-              <p style="margin: 0; font-size: 0.9rem;">${esc(d3.diamond.text)}</p>
-            </div>
-          </section>
-
-          <section class="card" id="sec-hypowrap">
-            <div class="card-head">
-              <h2>${esc(d4.title)}</h2>
-              <span class="step-tag">STEP ${esc(d4.step)} • ${esc(scope)}</span>
-            </div>
-            <p class="lead">${esc(d4.lead[scope])}</p>
-            <div class="media-grid">
-              ${d4.media
-                .map(
-                  m => `
-                <div class="media-placeholder">
-                  <div class="ph-type">${esc(m.type)}</div>
-                  <div class="ph-title">${esc(m.title)}</div>
-                  <p class="ph-desc">${esc(m.desc)}</p>
-                </div>
-              `
-                )
-                .join("")}
-            </div>
-            ${renderList(d4.bullets[scope])}
-            <div class="callout"><strong>Key Consideration:</strong> ${esc(d4.consideration[scope])}</div>
-          </section>
-
-          <section class="card" id="sec-environmental">
-            <div class="card-head">
-              <h2>${esc(d5.title)}</h2>
-              <span class="step-tag">STEP ${esc(d5.step)} • ${esc(scope)}</span>
-            </div>
-            <p class="lead">${esc(d5.lead[scope])}</p>
-            <div class="grid-2">
-              ${d5.submodules
-                .map(
-                  sub => `
-                <div class="sub-box">
-                  <h3>${esc(sub.heading)}</h3>
-                  ${renderList(sub.items[scope])}
-                </div>
-              `
-                )
-                .join("")}
-            </div>
-            <div class="callout"><strong>Key Consideration:</strong> ${esc(d5.consideration[scope])}</div>
-          </section>
-
-          <section class="card" id="sec-packaging">
-            <div class="card-head">
-              <h2>${esc(d6.title)}</h2>
-              <span class="step-tag">STEP ${esc(d6.step)} • ${esc(scope)}</span>
-            </div>
-            <p class="lead">${esc(d6.lead[scope])}</p>
-            ${renderList(d6.bullets[scope])}
-            <div class="callout"><strong>Key Consideration:</strong> ${esc(d6.consideration[scope])}</div>
-          </section>
-
-          <section class="card" id="sec-mnemonics">
-            <div class="card-head">
-              <h2>${esc(d7.title)}</h2>
-              <span class="step-tag">STEP ${esc(d7.step)} • ${esc(scope)}</span>
-            </div>
-            <p class="lead">${esc(d7.lead[scope])}</p>
-            <div class="grid-2">
-              <div class="sub-box">
-                <h3>AEIOU-TIPS</h3>
-                ${renderMnemonicGrid(d7.aeiou)}
-              </div>
-              <div class="sub-box">
-                <h3>STOPEATS</h3>
-                ${renderMnemonicGrid(d7.stopeats)}
-              </div>
-            </div>
-            <div class="callout"><strong>Key Consideration:</strong> ${esc(d7.consideration[scope])}</div>
-          </section>
-        `;
-      }
-
-      buttons.forEach(btn => {
-        btn.addEventListener("click", () => render(btn.dataset.scope));
-      });
-
-      render("SFA");
-    })();
-  </script>
+        document.querySelectorAll('.ts-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const facadeId = btn.getAttribute('data-facade');
+                const start = parseFloat(btn.getAttribute('data-start') || '0');
+                const facadeEl = document.getElementById(facadeId);
+                loadYouTubeEmbed(facadeEl, start);
+            });
+        });
+    </script>
 </body>
 </html>
