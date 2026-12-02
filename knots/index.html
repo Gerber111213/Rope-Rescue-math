@@ -215,6 +215,121 @@
         .rigging-note.critical {
             border-left-color: var(--accent-red);
         }
+
+        /* Interactive Figure-8 Logo Block & Expanded Instructional Diagram */
+        .fig8-logo-block {
+            background: radial-gradient(circle at 50% 35%, #182a45 0%, #050a12 85%);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-radius: 10px;
+            padding: 0.65rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .fig8-logo-block:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+        }
+        .fig8-logo-block.is-expanded {
+            border-color: var(--accent-cyan);
+            background: radial-gradient(circle at 50% 20%, #1e3556 0%, #070d18 90%);
+        }
+        .fig8-logo-canvas {
+            width: 100%;
+            height: 195px;
+            display: block;
+            border-radius: 6px;
+        }
+        .fig8-expand-hint {
+            margin-top: 0.4rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        .fig8-expanded-drawer {
+            display: none;
+            background: rgba(9, 13, 22, 0.88);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-radius: 10px;
+            padding: 0.85rem;
+        }
+        .fig8-expanded-drawer.open {
+            display: block;
+        }
+        .fig8-drawer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.65rem;
+        }
+        .fig8-drawer-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+        .fig8-collapse-btn {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 6px;
+            padding: 0.28rem 0.6rem;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .fig8-collapse-btn:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+        .fig8-steps-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+        @media (max-width: 720px) {
+            .fig8-steps-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .fig8-step-box {
+            background: #f8fafc;
+            color: #0f172a;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            border-radius: 8px;
+            padding: 0.55rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+        .fig8-step-svg {
+            width: 100%;
+            height: 118px;
+            display: block;
+        }
+        .fig8-step-caption {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.45rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #0f172a;
+            line-height: 1.3;
+        }
+        .fig8-step-num {
+            flex: 0 0 auto;
+            width: 20px;
+            height: 20px;
+            border-radius: 999px;
+            background: #64748b;
+            color: #ffffff;
+            font-size: 0.74rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
     </style>
 </head>
 <body>
@@ -265,7 +380,6 @@
             slate:  { dark: '#1e293b', base: '#94a3b8', light: '#f1f5f9', braid: '#64748b' }
         };
 
-        // Evaluates a cubic Bézier curve at t in [0, 1]
         function cubicPt(p0, p1, p2, p3, t) {
             const u = 1 - t;
             const tt = t * t, uu = u * u;
@@ -276,7 +390,6 @@
             };
         }
 
-        // Converts a list of cubic Bézier segments into dense polyline points with depth z
         function sampleSplines(segments, stepsPerSeg = 28) {
             const pts = [];
             segments.forEach(seg => {
@@ -323,7 +436,6 @@
             return segs;
         }
 
-        // Draws shaded 3D cylindrical kernmantle rope segments sorted back-to-front by z
         function drawTubularRopes(ctx, strands, scaleX = 1, scaleY = 1) {
             const chunks = [];
             strands.forEach(strand => {
@@ -348,7 +460,6 @@
                 const { a, b, nx, ny, radius, pal, idx } = c;
                 ctx.lineCap = 'round';
 
-                // 1. Contact drop shadow / dark edge sheath
                 ctx.beginPath();
                 ctx.moveTo(a.x, a.y);
                 ctx.lineTo(b.x, b.y);
@@ -356,7 +467,6 @@
                 ctx.lineWidth = radius * 2 + 2.6;
                 ctx.stroke();
 
-                // 2. Dark core/edge tone
                 ctx.beginPath();
                 ctx.moveTo(a.x, a.y);
                 ctx.lineTo(b.x, b.y);
@@ -364,7 +474,6 @@
                 ctx.lineWidth = radius * 2;
                 ctx.stroke();
 
-                // 3. Main colored kernmantle sheath
                 ctx.beginPath();
                 ctx.moveTo(a.x, a.y);
                 ctx.lineTo(b.x, b.y);
@@ -372,7 +481,6 @@
                 ctx.lineWidth = radius * 1.56;
                 ctx.stroke();
 
-                // 4. Specular highlight along top-left lit side of the cylinder
                 const hOff = radius * 0.34;
                 ctx.beginPath();
                 ctx.moveTo(a.x + nx * hOff - hOff * 0.4, a.y + ny * hOff - hOff * 0.4);
@@ -381,7 +489,6 @@
                 ctx.lineWidth = Math.max(1.2, radius * 0.42);
                 ctx.stroke();
 
-                // 5. Subtle diagonal braided sheath ticks every few steps
                 if (idx % 3 === 0) {
                     const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
                     const tx = (b.x - a.x) / c.len, ty = (b.y - a.y) / c.len;
@@ -447,29 +554,24 @@
             ctx.stroke();
         }
 
-        // Parametric knot builders (coordinates in a 400x185 logical space)
+        // Dedicated finished Figure-8 logo render (used on the clickable Figure-8 block)
+        function drawFigure8FinishedLogo(ctx, sx, sy) {
+            drawTubularRopes(ctx, [
+                { color: 'blue', width: 14, pts: sampleSplines([lineToSeg(28, 92, 134, 92, 1, 1)]) },
+                { color: 'green', width: 14, pts: sampleSplines([
+                    ...circleSegs(164, 118, 32, 24, Math.PI * 0.88, Math.PI * 2.15, 0, 2, 6),
+                    ...circleSegs(164, 66, 32, 24, -Math.PI * 0.15, Math.PI * 1.12, 3, 1, 6),
+                    ...circleSegs(236, 118, 32, 24, Math.PI * 0.88, Math.PI * 2.15, 0, 2, 6),
+                    ...circleSegs(236, 66, 32, 24, -Math.PI * 0.15, Math.PI * 1.12, 3, 1, 6)
+                ])},
+                { color: 'amber', width: 14, pts: sampleSplines([lineToSeg(266, 92, 372, 92, 1, 1)]) }
+            ], sx, sy);
+        }
+
         const knotBuilders = {
-            // 1. Figure-8 on a Bight
             'fig8-bight': {
                 hero(ctx, sx, sy) {
-                    drawTubularRopes(ctx, [
-                        { color: 'blue', width: 11, pts: sampleSplines([lineToSeg(25, 136, 130, 96, 1)]) },
-                        { color: 'amber', width: 11, pts: sampleSplines([lineToSeg(25, 48, 130, 88, 1)]) },
-                        // Lower loop of figure-8 (under crossing at x=165, y=92)
-                        { color: 'green', width: 11, pts: sampleSplines([
-                            ...circleSegs(166, 114, 28, 22, Math.PI * 0.9, Math.PI * 2.15, 0, 2, 6)
-                        ])},
-                        // Upper loop of figure-8 (over crossing)
-                        { color: 'green', width: 11, pts: sampleSplines([
-                            ...circleSegs(166, 70, 28, 22, -Math.PI * 0.15, Math.PI * 1.1, 3, 1, 6)
-                        ])},
-                        // Bight exit loop to right
-                        { color: 'green', width: 11, pts: sampleSplines([
-                            lineToSeg(194, 76, 338, 76, 2, 2),
-                            ...circleSegs(338, 94, 22, 18, -Math.PI * 0.5, Math.PI * 0.5, 2, 2, 5),
-                            lineToSeg(338, 112, 194, 112, 2, 2)
-                        ])}
-                    ], sx, sy);
+                    drawFigure8FinishedLogo(ctx, sx, sy);
                 },
                 phases: [
                     (ctx, sx, sy) => drawTubularRopes(ctx, [
@@ -499,10 +601,8 @@
                 ]
             },
 
-            // 2. Figure-8 Follow-Through (Rewoven)
             'fig8-follow': {
                 hero(ctx, sx, sy) {
-                    // Anchor ring on left
                     ctx.strokeStyle = '#94a3b8';
                     ctx.lineWidth = 6 * Math.min(sx, sy);
                     ctx.beginPath();
@@ -511,12 +611,10 @@
 
                     drawTubularRopes(ctx, [
                         { color: 'blue', width: 11, pts: sampleSplines([lineToSeg(365, 92, 215, 92, 1)]) },
-                        // Rewoven figure-8 body
                         { color: 'green', width: 11, pts: sampleSplines([
                             ...circleSegs(185, 112, 25, 19, Math.PI * 0.9, Math.PI * 2.1, 0, 2, 5),
                             ...circleSegs(185, 72, 25, 19, -Math.PI * 0.1, Math.PI * 1.1, 3, 1, 5)
                         ])},
-                        // Retracing amber strand running parallel inside
                         { color: 'amber', width: 8, pts: sampleSplines([
                             lineToSeg(185, 76, 84, 76, 3, 3),
                             ...circleSegs(84, 92, 18, 16, -Math.PI * 0.5, Math.PI * 0.5, 3, 3, 5),
@@ -572,7 +670,6 @@
                 ]
             },
 
-            // 3. Figure-8 Bend (Flemish Bend)
             'fig8-bend': {
                 hero(ctx, sx, sy) {
                     drawTubularRopes(ctx, [
@@ -612,7 +709,6 @@
                 ]
             },
 
-            // 4. Double Figure-8 Loop
             'fig8-double': {
                 hero(ctx, sx, sy) {
                     drawTubularRopes(ctx, [
@@ -622,13 +718,11 @@
                             ...circleSegs(164, 112, 26, 19, Math.PI * 0.9, Math.PI * 2.1, 0, 2, 5),
                             ...circleSegs(164, 72, 26, 19, -Math.PI * 0.1, Math.PI * 1.1, 3, 1, 5)
                         ])},
-                        // Upper loop
                         { color: 'green', width: 10, pts: sampleSplines([
                             lineToSeg(190, 78, 336, 52, 2, 2),
                             ...circleSegs(336, 66, 18, 14, -Math.PI * 0.5, Math.PI * 0.5, 2, 2, 4),
                             lineToSeg(336, 80, 190, 86, 2, 2)
                         ])},
-                        // Lower loop
                         { color: 'amber', width: 10, pts: sampleSplines([
                             lineToSeg(190, 98, 336, 116, 2, 2),
                             ...circleSegs(336, 130, 18, 14, -Math.PI * 0.5, Math.PI * 0.5, 2, 2, 4),
@@ -664,16 +758,13 @@
                 ]
             },
 
-            // 5. Alpine Butterfly Loop
             'butterfly': {
                 hero(ctx, sx, sy) {
                     drawTubularRopes(ctx, [
                         { color: 'blue', width: 11, pts: sampleSplines([lineToSeg(25, 126, 375, 126, 1, 1)]) },
-                        // Midline loop rising up
                         { color: 'green', width: 11, pts: sampleSplines([
                             { p0: [172, 126], p1: [164, 42], p2: [236, 42], p3: [228, 126], z0: 0, z1: 3 }
                         ])},
-                        // Collar twist in center
                         { color: 'amber', width: 10, pts: sampleSplines([
                             ...circleSegs(200, 114, 24, 16, 0, Math.PI * 2, 2, 2, 6)
                         ])}
@@ -697,217 +788,176 @@
                     (ctx, sx, sy) => drawTubularRopes(ctx, [
                         { color: 'blue', width: 9, pts: sampleSplines([lineToSeg(18, 116, 350, 116, 1, 1)]) },
                         { color: 'green', width: 9, pts: sampleSplines([
-                            { p0: [165, 116], p1: [160, 44], p2: [216, 44], p3: [206, 116], z0: 0, z1: 3 }
+                            { p0: [165, 116], p1: [158, 48], p2: [222, 48], p3: [215, 116], z0: 0, z1: 3 }
                         ])},
-                        { color: 'amber', width: 9, pts: sampleSplines(circleSegs(186, 106, 20, 13, 0, Math.PI * 2, 2, 2, 5))}
+                        { color: 'amber', width: 8.5, pts: sampleSplines(circleSegs(190, 106, 22, 15, 0, Math.PI * 2, 2, 2, 5))}
                     ], sx, sy)
                 ]
             },
 
-            // 6. Double Fisherman's Bend
             'double-fishermans': {
                 hero(ctx, sx, sy) {
                     drawTubularRopes(ctx, [
-                        { color: 'blue', width: 11, pts: sampleSplines([lineToSeg(25, 92, 155, 92, 1, 1)]) },
-                        { color: 'amber', width: 11, pts: sampleSplines([lineToSeg(375, 92, 245, 92, 1, 1)]) },
-                        // Left double overhand turns
-                        { color: 'green', width: 11, pts: sampleSplines([
-                            ...circleSegs(170, 92, 18, 26, 0, Math.PI * 2, 0, 3, 6),
-                            ...circleSegs(192, 92, 18, 26, 0, Math.PI * 2, 1, 3, 6)
-                        ])},
-                        // Right double overhand turns
-                        { color: 'green', width: 11, pts: sampleSplines([
-                            ...circleSegs(214, 92, 18, 26, 0, Math.PI * 2, 0, 3, 6),
-                            ...circleSegs(234, 92, 18, 26, 0, Math.PI * 2, 1, 3, 6)
+                        { color: 'blue', width: 11, pts: sampleSplines([lineToSeg(25, 112, 210, 112, 1, 1)]) },
+                        { color: 'amber', width: 11, pts: sampleSplines([lineToSeg(375, 74, 190, 74, 1, 1)]) },
+                        { color: 'green', width: 10, pts: sampleSplines([
+                            ...circleSegs(165, 108, 22, 16, 0, Math.PI * 2, 2, 2, 5),
+                            ...circleSegs(235, 78, 22, 16, 0, Math.PI * 2, 2, 2, 5)
                         ])}
                     ], sx, sy);
                 },
                 phases: [
                     (ctx, sx, sy) => drawTubularRopes(ctx, [
-                        { color: 'blue', width: 8.5, pts: sampleSplines([lineToSeg(20, 74, 240, 74, 1, 1)]) },
-                        { color: 'amber', width: 8.5, pts: sampleSplines([lineToSeg(110, 110, 345, 110, 1, 1)]) }
+                        { color: 'blue', width: 9, pts: sampleSplines([lineToSeg(20, 96, 340, 96, 1, 1)]) },
+                        { color: 'amber', width: 9, pts: sampleSplines([lineToSeg(340, 68, 20, 68, 1, 1)]) }
                     ], sx, sy),
                     (ctx, sx, sy) => drawTubularRopes(ctx, [
-                        { color: 'blue', width: 8.5, pts: sampleSplines([
-                            lineToSeg(20, 92, 130, 92, 1, 1),
-                            ...circleSegs(146, 92, 16, 23, 0, Math.PI * 2, 0, 3, 5)
-                        ])},
-                        { color: 'amber', width: 8.5, pts: sampleSplines([
-                            lineToSeg(345, 92, 235, 92, 1, 1),
-                            ...circleSegs(218, 92, 16, 23, 0, Math.PI * 2, 0, 3, 5)
-                        ])}
+                        { color: 'blue', width: 9, pts: sampleSplines([lineToSeg(20, 96, 150, 96, 1, 1)]) },
+                        { color: 'green', width: 9, pts: sampleSplines(circleSegs(165, 92, 22, 18, 0, Math.PI * 2, 2, 2, 5)) },
+                        { color: 'amber', width: 9, pts: sampleSplines([lineToSeg(340, 68, 210, 68, 1, 1)]) }
                     ], sx, sy),
                     (ctx, sx, sy) => drawTubularRopes(ctx, [
-                        { color: 'blue', width: 8.5, pts: sampleSplines([lineToSeg(20, 92, 152, 92, 1, 1)]) },
+                        { color: 'blue', width: 9, pts: sampleSplines([lineToSeg(20, 104, 150, 104, 1, 1)]) },
+                        { color: 'amber', width: 9, pts: sampleSplines([lineToSeg(340, 68, 210, 68, 1, 1)]) },
                         { color: 'green', width: 9.5, pts: sampleSplines([
-                            ...circleSegs(166, 92, 15, 22, 0, Math.PI * 2, 1, 3, 5),
-                            ...circleSegs(196, 92, 15, 22, 1, 3, 5)
-                        ])},
-                        { color: 'amber', width: 8.5, pts: sampleSplines([lineToSeg(212, 92, 345, 92, 1, 1)]) }
+                            ...circleSegs(158, 98, 18, 14, 0, Math.PI * 2, 2, 2, 5),
+                            ...circleSegs(202, 74, 18, 14, 0, Math.PI * 2, 2, 2, 5)
+                        ])}
                     ], sx, sy)
                 ]
             },
 
-            // 7. Bowline + Stopper Backup
             'bowline': {
                 hero(ctx, sx, sy) {
                     drawTubularRopes(ctx, [
-                        // Standing line
-                        { color: 'blue', width: 11, pts: sampleSplines([lineToSeg(165, 168, 165, 22, 1, 1)]) },
-                        // Bowline loop on right
+                        { color: 'blue', width: 11, pts: sampleSplines([lineToSeg(25, 135, 150, 72, 1, 1)]) },
                         { color: 'green', width: 11, pts: sampleSplines([
-                            { p0: [165, 76], p1: [275, 42], p2: [275, 128], p3: [165, 102], z0: 0, z1: 2 }
+                            ...circleSegs(220, 105, 48, 28, -Math.PI * 0.5, Math.PI * 0.5, 1, 1, 6),
+                            lineToSeg(220, 77, 150, 77, 1, 1),
+                            lineToSeg(220, 133, 150, 133, 1, 1)
                         ])},
-                        // Collar & tail tuck down standing leg
                         { color: 'amber', width: 10, pts: sampleSplines([
-                            ...circleSegs(176, 89, 20, 15, -Math.PI * 0.5, Math.PI * 0.5, 2, 3, 5),
-                            lineToSeg(165, 94, 165, 146, 3, 3)
+                            ...circleSegs(156, 86, 18, 15, 0, Math.PI * 2, 2, 2, 5),
+                            lineToSeg(156, 101, 128, 146, 2, 2)
                         ])}
                     ], sx, sy);
-                    drawStopperBall(ctx, 165, 152, 'green', sx, sy);
+                    drawStopperBall(ctx, 125, 150, 'amber', sx, sy);
                 },
                 phases: [
                     (ctx, sx, sy) => drawTubularRopes(ctx, [
-                        { color: 'blue', width: 8.5, pts: sampleSplines([lineToSeg(140, 108, 140, 18, 1, 1)]) },
-                        { color: 'amber', width: 8.5, pts: sampleSplines(circleSegs(154, 72, 22, 17, 0, Math.PI * 2, 0, 2, 5)) }
+                        { color: 'blue', width: 9, pts: sampleSplines([lineToSeg(20, 118, 260, 40, 1, 1)]) },
+                        { color: 'amber', width: 8.5, pts: sampleSplines(circleSegs(135, 80, 22, 16, 0, Math.PI * 2, 2, 2, 5)) }
                     ], sx, sy),
                     (ctx, sx, sy) => drawTubularRopes(ctx, [
-                        { color: 'blue', width: 8.5, pts: sampleSplines([lineToSeg(140, 108, 140, 18, 1, 1)]) },
-                        { color: 'amber', width: 8.5, pts: sampleSplines([
-                            { p0: [245, 106], p1: [245, 52], p2: [118, 52], p3: [142, 82], z0: 0, z1: 3 }
-                        ])}
+                        { color: 'blue', width: 9, pts: sampleSplines([lineToSeg(20, 120, 250, 45, 1, 1)]) },
+                        { color: 'green', width: 9, pts: sampleSplines([
+                            ...circleSegs(230, 96, 38, 22, -Math.PI * 0.5, Math.PI * 0.5, 1, 1, 5),
+                            lineToSeg(230, 74, 145, 74, 1, 1)
+                        ])},
+                        { color: 'amber', width: 8.5, pts: sampleSplines([lineToSeg(145, 74, 125, 124, 2, 2)]) }
                     ], sx, sy),
                     (ctx, sx, sy) => {
                         drawTubularRopes(ctx, [
-                            { color: 'blue', width: 8.5, pts: sampleSplines([lineToSeg(140, 108, 140, 18, 1, 1)]) },
-                            { color: 'green', width: 8.5, pts: sampleSplines([
-                                { p0: [140, 68], p1: [250, 44], p2: [250, 104], p3: [140, 88], z0: 0, z1: 2 }
+                            { color: 'blue', width: 9, pts: sampleSplines([lineToSeg(20, 120, 250, 45, 1, 1)]) },
+                            { color: 'green', width: 9, pts: sampleSplines([
+                                ...circleSegs(230, 96, 38, 22, -Math.PI * 0.5, Math.PI * 0.5, 1, 1, 5),
+                                lineToSeg(230, 74, 145, 74, 1, 1)
                             ])},
-                            { color: 'amber', width: 8, pts: sampleSplines([lineToSeg(140, 82, 140, 104, 3, 3)]) }
+                            { color: 'amber', width: 8.5, pts: sampleSplines([lineToSeg(145, 74, 122, 122, 2, 2)]) }
                         ], sx, sy);
-                        drawStopperBall(ctx, 140, 108, 'green', sx, sy);
+                        drawStopperBall(ctx, 119, 126, 'amber', sx, sy);
                     }
                 ]
             },
 
-            // 8. Portuguese Bowline to a Litter
             'portuguese-bowline-litter': {
                 hero(ctx, sx, sy) {
                     drawTubularRopes(ctx, [
-                        { color: 'blue', width: 11, pts: sampleSplines([lineToSeg(200, 14, 200, 62, 1, 1)]) },
-                        // Left bowline leg to head of litter
-                        { color: 'green', width: 10, pts: sampleSplines([
-                            ...circleSegs(182, 74, 18, 14, 0, Math.PI * 2, 0, 2, 5),
-                            lineToSeg(172, 86, 95, 134, 2, 2)
+                        { color: 'blue', width: 11, pts: sampleSplines([lineToSeg(25, 55, 140, 85, 1, 1)]) },
+                        { color: 'green', width: 10.5, pts: sampleSplines([
+                            lineToSeg(155, 85, 345, 42, 2, 2),
+                            ...circleSegs(345, 56, 16, 14, -Math.PI * 0.5, Math.PI * 0.5, 2, 2, 4),
+                            lineToSeg(345, 70, 155, 92, 2, 2)
                         ])},
-                        // Right bowline leg to foot of litter
-                        { color: 'amber', width: 10, pts: sampleSplines([
-                            ...circleSegs(218, 74, 18, 14, 0, Math.PI * 2, 0, 2, 5),
-                            lineToSeg(228, 86, 305, 134, 2, 2)
+                        { color: 'amber', width: 10.5, pts: sampleSplines([
+                            lineToSeg(155, 96, 345, 118, 2, 2),
+                            ...circleSegs(345, 132, 16, 14, -Math.PI * 0.5, Math.PI * 0.5, 2, 2, 4),
+                            lineToSeg(345, 146, 155, 102, 2, 2)
                         ])}
                     ], sx, sy);
-
-                    // Stokes basket frame
-                    const lx = 68 * sx, ly = 134 * sy, lw = 264 * sx, lh = 26 * sy;
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-                    ctx.strokeStyle = '#e2e8f0';
-                    ctx.lineWidth = 3.2;
-                    ctx.beginPath();
-                    ctx.roundRect(lx, ly, lw, lh, 10);
-                    ctx.fill();
-                    ctx.stroke();
-
-                    ctx.fillStyle = '#f8fafc';
-                    ctx.font = `bold ${Math.round(11 * Math.min(sx, sy))}px sans-serif`;
-                    ctx.textAlign = 'center';
-                    ctx.fillText('STOKES LITTER BRIDLE', 200 * sx, ly + lh * 0.65);
+                    drawLockingBiner(ctx, 355, 56, sx, sy);
+                    drawLockingBiner(ctx, 355, 132, sx, sy);
                 },
                 phases: [
                     (ctx, sx, sy) => drawTubularRopes(ctx, [
-                        { color: 'blue', width: 8.5, pts: sampleSplines([lineToSeg(175, 14, 175, 52, 1, 1)]) },
-                        { color: 'green', width: 8, pts: sampleSplines(circleSegs(156, 66, 17, 15, 0, Math.PI * 2, 0, 2, 4)) },
-                        { color: 'amber', width: 8, pts: sampleSplines(circleSegs(194, 66, 17, 15, 0, Math.PI * 2, 0, 2, 4)) }
+                        { color: 'blue', width: 9, pts: sampleSplines([lineToSeg(20, 70, 140, 70, 1, 1)]) },
+                        { color: 'green', width: 8.5, pts: sampleSplines(circleSegs(180, 52, 28, 16, 0, Math.PI * 2, 2, 2, 5)) },
+                        { color: 'amber', width: 8.5, pts: sampleSplines(circleSegs(180, 92, 28, 16, 0, Math.PI * 2, 2, 2, 5)) }
                     ], sx, sy),
                     (ctx, sx, sy) => drawTubularRopes(ctx, [
-                        { color: 'blue', width: 8.5, pts: sampleSplines([lineToSeg(175, 14, 175, 52, 1, 1)]) },
-                        { color: 'green', width: 8, pts: sampleSplines([
-                            ...circleSegs(156, 66, 17, 15, 0, Math.PI * 2, 0, 2, 4),
-                            lineToSeg(146, 78, 70, 104, 2, 2)
-                        ])},
-                        { color: 'amber', width: 8, pts: sampleSplines([
-                            ...circleSegs(194, 66, 17, 15, 0, Math.PI * 2, 0, 2, 4),
-                            lineToSeg(204, 78, 280, 104, 2, 2)
-                        ])}
+                        { color: 'blue', width: 9, pts: sampleSplines([lineToSeg(20, 70, 140, 70, 1, 1)]) },
+                        { color: 'green', width: 8.5, pts: sampleSplines([lineToSeg(150, 62, 320, 42, 2, 2)]) },
+                        { color: 'amber', width: 8.5, pts: sampleSplines([lineToSeg(150, 78, 320, 104, 2, 2)]) }
                     ], sx, sy),
                     (ctx, sx, sy) => {
                         drawTubularRopes(ctx, [
-                            { color: 'blue', width: 8.5, pts: sampleSplines([lineToSeg(175, 14, 175, 52, 1, 1)]) },
-                            { color: 'green', width: 8, pts: sampleSplines([lineToSeg(164, 66, 70, 96, 2, 2)]) },
-                            { color: 'amber', width: 8, pts: sampleSplines([lineToSeg(186, 66, 280, 96, 2, 2)]) }
+                            { color: 'blue', width: 9, pts: sampleSplines([lineToSeg(20, 70, 140, 70, 1, 1)]) },
+                            { color: 'green', width: 8.5, pts: sampleSplines([lineToSeg(150, 62, 315, 44, 2, 2)]) },
+                            { color: 'amber', width: 8.5, pts: sampleSplines([lineToSeg(150, 78, 315, 102, 2, 2)]) }
                         ], sx, sy);
-                        ctx.strokeStyle = '#e2e8f0';
-                        ctx.lineWidth = 2.6;
-                        ctx.beginPath();
-                        ctx.roundRect(56 * sx, 96 * sy, 238 * sx, 14 * sy, 6);
-                        ctx.stroke();
+                        drawLockingBiner(ctx, 322, 44, sx, sy);
+                        drawLockingBiner(ctx, 322, 102, sx, sy);
                     }
                 ]
             },
 
-            // 9. CMC Tensionless Hitch Anchor
             'cmc-tensionless': {
                 hero(ctx, sx, sy) {
-                    drawWoodPost(ctx, 118, 16, 36, 152, sx, sy);
+                    drawWoodPost(ctx, 130, 16, 76, 152, sx, sy);
                     drawTubularRopes(ctx, [
-                        // Wrap 1 (front over = z:3, back under = z:0)
-                        { color: 'blue', width: 11, pts: sampleSplines([
-                            ...circleSegs(136, 56, 26, 12, Math.PI, Math.PI * 2, 3, 3, 5),
-                            ...circleSegs(136, 56, 26, 12, 0, Math.PI, 0, 0, 5)
-                        ])},
-                        // Wrap 2
-                        { color: 'amber', width: 11, pts: sampleSplines([
-                            ...circleSegs(136, 82, 26, 12, Math.PI, Math.PI * 2, 3, 3, 5),
-                            ...circleSegs(136, 82, 26, 12, 0, Math.PI, 0, 0, 5)
-                        ])},
-                        // Wrap 3 + load line pulling right
+                        { color: 'blue', width: 11, pts: sampleSplines([lineToSeg(206, 56, 375, 56, 1, 1)]) },
                         { color: 'green', width: 11, pts: sampleSplines([
-                            ...circleSegs(136, 108, 26, 12, Math.PI, Math.PI * 2, 3, 3, 5),
-                            ...circleSegs(136, 108, 26, 12, 0, Math.PI, 0, 0, 5),
-                            lineToSeg(162, 112, 375, 112, 3, 3)
-                        ])}
+                            lineToSeg(206, 74, 130, 74, 2, 2),
+                            lineToSeg(206, 92, 130, 92, 2, 2),
+                            lineToSeg(206, 110, 130, 110, 2, 2)
+                        ])},
+                        { color: 'amber', width: 10, pts: sampleSplines([lineToSeg(206, 128, 345, 155, 2, 2)]) }
                     ], sx, sy);
                 },
                 phases: [
                     (ctx, sx, sy) => {
-                        drawWoodPost(ctx, 130, 14, 34, 155, sx, sy);
-                        drawTubularRopes(ctx, [{
-                            color: 'blue', width: 9, pts: sampleSplines([
-                                ...circleSegs(147, 68, 25, 12, Math.PI, Math.PI * 2, 3, 3, 4),
-                                ...circleSegs(147, 68, 25, 12, 0, Math.PI, 0, 0, 4)
-                            ])
-                        }], sx, sy);
-                    },
-                    (ctx, sx, sy) => {
-                        drawWoodPost(ctx, 130, 14, 34, 155, sx, sy);
+                        drawWoodPost(ctx, 120, 12, 66, 116, sx, sy);
                         drawTubularRopes(ctx, [
-                            { color: 'blue', width: 9, pts: sampleSplines(circleSegs(147, 56, 25, 11, Math.PI, Math.PI * 2, 3, 3, 4)) },
-                            { color: 'amber', width: 9, pts: sampleSplines(circleSegs(147, 80, 25, 11, Math.PI, Math.PI * 2, 3, 3, 4)) },
-                            { color: 'green', width: 9, pts: sampleSplines(circleSegs(147, 104, 25, 11, Math.PI, Math.PI * 2, 3, 3, 4)) }
+                            { color: 'blue', width: 9, pts: sampleSplines([lineToSeg(186, 44, 340, 44, 1, 1)]) },
+                            { color: 'green', width: 9, pts: sampleSplines([lineToSeg(186, 60, 120, 60, 2, 2)]) }
                         ], sx, sy);
                     },
                     (ctx, sx, sy) => {
-                        drawWoodPost(ctx, 130, 14, 34, 155, sx, sy);
-                        drawTubularRopes(ctx, [{
-                            color: 'green', width: 9.5, pts: sampleSplines([
-                                ...circleSegs(147, 84, 25, 22, Math.PI, Math.PI * 2, 3, 3, 5),
-                                lineToSeg(172, 96, 355, 96, 3, 3)
-                            ])
-                        }], sx, sy);
+                        drawWoodPost(ctx, 120, 12, 66, 116, sx, sy);
+                        drawTubularRopes(ctx, [
+                            { color: 'blue', width: 9, pts: sampleSplines([lineToSeg(186, 44, 340, 44, 1, 1)]) },
+                            { color: 'green', width: 9, pts: sampleSplines([
+                                lineToSeg(186, 60, 120, 60, 2, 2),
+                                lineToSeg(186, 76, 120, 76, 2, 2),
+                                lineToSeg(186, 92, 120, 92, 2, 2)
+                            ])}
+                        ], sx, sy);
+                    },
+                    (ctx, sx, sy) => {
+                        drawWoodPost(ctx, 120, 12, 66, 116, sx, sy);
+                        drawTubularRopes(ctx, [
+                            { color: 'blue', width: 9, pts: sampleSplines([lineToSeg(186, 44, 340, 44, 1, 1)]) },
+                            { color: 'green', width: 9, pts: sampleSplines([
+                                lineToSeg(186, 60, 120, 60, 2, 2),
+                                lineToSeg(186, 76, 120, 76, 2, 2),
+                                lineToSeg(186, 92, 120, 92, 2, 2)
+                            ])},
+                            { color: 'amber', width: 8.5, pts: sampleSplines([lineToSeg(186, 108, 325, 124, 2, 2)]) }
+                        ], sx, sy);
                     }
                 ]
             },
 
-            // 10. CMC Load-Sharing Y-Hang Anchor
             'cmc-y-hang': {
                 hero(ctx, sx, sy) {
                     drawWoodPost(ctx, 88, 12, 28, 76, sx, sy);
@@ -952,20 +1002,16 @@
                 ]
             },
 
-            // 11. CMC Load-Distributing / Self-Equalizing Anchor
             'cmc-load-distributing': {
                 hero(ctx, sx, sy) {
                     drawWoodPost(ctx, 76, 12, 28, 76, sx, sy);
                     drawWoodPost(ctx, 296, 12, 28, 76, sx, sy);
                     drawTubularRopes(ctx, [
-                        // Continuous horizontal span between anchors
                         { color: 'blue', width: 11, pts: sampleSplines([lineToSeg(104, 52, 296, 52, 1, 1)]) },
-                        // Sliding / rigged load-distributing V
                         { color: 'amber', width: 10.5, pts: sampleSplines([
                             lineToSeg(145, 52, 200, 118, 2, 2),
                             lineToSeg(255, 52, 200, 118, 2, 2)
                         ])},
-                        // Master stem
                         { color: 'green', width: 11, pts: sampleSplines([lineToSeg(200, 126, 200, 176, 2, 2)]) }
                     ], sx, sy);
                     drawStopperBall(ctx, 132, 52, 'blue', sx, sy);
@@ -1018,7 +1064,7 @@
                 badgeClass: '',
                 title: '1. Figure-8 on a Bight',
                 summary: 'High-strength primary anchor and rigging loop (~75–80% strength retention) with clean visual inspection.',
-                heroCaption: 'Shaded Kernmantle Figure-8 on a Bight — parallel turns & bight loop',
+                heroCaption: 'Figure-8 Logo Block — click to expand step-by-step tying diagram',
                 note: 'Dress the "8" so strands lay parallel without twisting or overlapping inside the knot body.',
                 critical: false,
                 phaseTexts: [
@@ -1190,6 +1236,105 @@
         ];
 
         let currentGroup = 'all';
+        let isFig8Expanded = false;
+
+        function toggleFig8Expand(event) {
+            if (event) event.stopPropagation();
+            isFig8Expanded = !isFig8Expanded;
+            const logoBlock = document.getElementById('fig8LogoBlock');
+            const drawer = document.getElementById('fig8ExpandedDrawer');
+            const hint = document.getElementById('fig8ExpandHint');
+
+            if (logoBlock) logoBlock.classList.toggle('is-expanded', isFig8Expanded);
+            if (drawer) drawer.classList.toggle('open', isFig8Expanded);
+            if (hint) {
+                hint.textContent = isFig8Expanded
+                    ? 'Expanded View Active — click to collapse step-by-step diagram'
+                    : 'Click Logo Block to Expand Step-by-Step Tying Diagram';
+            }
+        }
+
+        function buildFig8StepDiagramMarkup() {
+            const ropeStroke = '#38bdf8';
+            const ropeOutline = '#0f172a';
+            const arrowColor = '#dc2626';
+
+            return `
+                <div class="fig8-expanded-drawer ${isFig8Expanded ? 'open' : ''}" id="fig8ExpandedDrawer">
+                    <div class="fig8-drawer-header">
+                        <span class="fig8-drawer-title">Figure 8 Knot — Step-by-Step Tying Diagram</span>
+                        <button type="button" class="fig8-collapse-btn" onclick="toggleFig8Expand(event)">Collapse</button>
+                    </div>
+                    <div class="fig8-steps-grid">
+                        <div class="fig8-step-box">
+                            <svg class="fig8-step-svg" viewBox="0 0 280 115" role="img" aria-label="Step 1: Make a loop with an end">
+                                <line x1="25" y1="68" x2="255" y2="68" stroke="${ropeOutline}" stroke-width="11" stroke-linecap="round" />
+                                <line x1="25" y1="68" x2="255" y2="68" stroke="${ropeStroke}" stroke-width="8" stroke-linecap="round" />
+                                <path d="M 105 68 C 72 68, 35 66, 35 42 C 35 18, 76 18, 108 48 C 138 76, 165 102, 194 102 C 218 102, 224 84, 218 71" fill="none" stroke="${ropeOutline}" stroke-width="11" stroke-linecap="round" />
+                                <path d="M 105 68 C 72 68, 35 66, 35 42 C 35 18, 76 18, 108 48 C 138 76, 165 102, 194 102 C 218 102, 224 84, 218 71" fill="none" stroke="${ropeStroke}" stroke-width="8" stroke-linecap="round" />
+                                <ellipse cx="218" cy="70" rx="5" ry="7" fill="none" stroke="${arrowColor}" stroke-width="2" />
+                                <path d="M 216 64 C 206 32, 174 18, 140 20" fill="none" stroke="${arrowColor}" stroke-width="2.2" stroke-linecap="round" />
+                                <polygon points="142,15 131,20 142,25" fill="${arrowColor}" />
+                            </svg>
+                            <div class="fig8-step-caption">
+                                <span class="fig8-step-num">1</span>
+                                <span>Make a loop with an end</span>
+                            </div>
+                        </div>
+
+                        <div class="fig8-step-box">
+                            <svg class="fig8-step-svg" viewBox="0 0 280 115" role="img" aria-label="Step 2: Now pass the end through it">
+                                <line x1="25" y1="68" x2="255" y2="68" stroke="${ropeOutline}" stroke-width="11" stroke-linecap="round" />
+                                <line x1="25" y1="68" x2="255" y2="68" stroke="${ropeStroke}" stroke-width="8" stroke-linecap="round" />
+                                <path d="M 105 68 C 72 68, 35 66, 35 42 C 35 18, 76 18, 108 48 C 138 76, 165 102, 194 102 C 222 102, 234 78, 226 52 C 218 26, 188 22, 164 36" fill="none" stroke="${ropeOutline}" stroke-width="11" stroke-linecap="round" />
+                                <path d="M 105 68 C 72 68, 35 66, 35 42 C 35 18, 76 18, 108 48 C 138 76, 165 102, 194 102 C 222 102, 234 78, 226 52 C 218 26, 188 22, 164 36" fill="none" stroke="${ropeStroke}" stroke-width="8" stroke-linecap="round" />
+                                <ellipse cx="163" cy="37" rx="5" ry="7" transform="rotate(-25 163 37)" fill="none" stroke="${arrowColor}" stroke-width="2" />
+                                <path d="M 160 39 C 128 56, 95 74, 62 91" fill="none" stroke="${arrowColor}" stroke-width="2.2" stroke-linecap="round" />
+                                <polygon points="63,85 54,95 67,94" fill="${arrowColor}" />
+                            </svg>
+                            <div class="fig8-step-caption">
+                                <span class="fig8-step-num">2</span>
+                                <span>Now pass the end through it</span>
+                            </div>
+                        </div>
+
+                        <div class="fig8-step-box">
+                            <svg class="fig8-step-svg" viewBox="0 0 280 115" role="img" aria-label="Step 3: Pull both sides to adjust the knot">
+                                <line x1="68" y1="68" x2="255" y2="68" stroke="${ropeOutline}" stroke-width="11" stroke-linecap="round" />
+                                <line x1="68" y1="68" x2="255" y2="68" stroke="${ropeStroke}" stroke-width="8" stroke-linecap="round" />
+                                <path d="M 108 68 C 78 68, 48 64, 48 44 C 48 22, 84 22, 112 48 C 142 76, 168 102, 196 102 C 222 102, 232 80, 224 54 C 216 28, 186 24, 158 44 C 128 66, 92 84, 52 96" fill="none" stroke="${ropeOutline}" stroke-width="11" stroke-linecap="round" />
+                                <path d="M 108 68 C 78 68, 48 64, 48 44 C 48 22, 84 22, 112 48 C 142 76, 168 102, 196 102 C 222 102, 232 80, 224 54 C 216 28, 186 24, 158 44 C 128 66, 92 84, 52 96" fill="none" stroke="${ropeStroke}" stroke-width="8" stroke-linecap="round" />
+                                <line x1="50" y1="97" x2="22" y2="107" stroke="${arrowColor}" stroke-width="2.2" stroke-linecap="round" />
+                                <polygon points="24,101 14,110 27,110" fill="${arrowColor}" />
+                                <line x1="256" y1="68" x2="272" y2="68" stroke="${arrowColor}" stroke-width="2.2" stroke-linecap="round" />
+                                <polygon points="268,63 279,68 268,73" fill="${arrowColor}" />
+                            </svg>
+                            <div class="fig8-step-caption">
+                                <span class="fig8-step-num">3</span>
+                                <span>Pull both sides to adjust the knot</span>
+                            </div>
+                        </div>
+
+                        <div class="fig8-step-box">
+                            <svg class="fig8-step-svg" viewBox="0 0 280 115" role="img" aria-label="Step 4: The finished knot resembles an 8">
+                                <line x1="25" y1="62" x2="112" y2="62" stroke="${ropeOutline}" stroke-width="11" stroke-linecap="round" />
+                                <line x1="25" y1="62" x2="112" y2="62" stroke="${ropeStroke}" stroke-width="8" stroke-linecap="round" />
+                                <line x1="168" y1="62" x2="255" y2="62" stroke="${ropeOutline}" stroke-width="11" stroke-linecap="round" />
+                                <line x1="168" y1="62" x2="255" y2="62" stroke="${ropeStroke}" stroke-width="8" stroke-linecap="round" />
+                                <path d="M 112 62 C 112 34, 146 34, 146 62 C 146 88, 112 88, 112 62 Z" fill="none" stroke="${ropeOutline}" stroke-width="11" />
+                                <path d="M 112 62 C 112 34, 146 34, 146 62 C 146 88, 112 88, 112 62 Z" fill="none" stroke="${ropeStroke}" stroke-width="8" />
+                                <path d="M 134 62 C 134 34, 168 34, 168 62 C 168 88, 134 88, 134 62 Z" fill="none" stroke="${ropeOutline}" stroke-width="11" />
+                                <path d="M 134 62 C 134 34, 168 34, 168 62 C 168 88, 134 88, 134 62 Z" fill="none" stroke="${ropeStroke}" stroke-width="8" />
+                            </svg>
+                            <div class="fig8-step-caption">
+                                <span class="fig8-step-num">4</span>
+                                <span>The finished knot resembles an &ldquo;8&rdquo;</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
 
         function setFilter(group, btn) {
             currentGroup = group;
@@ -1211,7 +1356,6 @@
             ctx.scale(dpr, dpr);
             ctx.clearRect(0, 0, cssW, cssH);
 
-            // Subtle studio grid
             ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
             ctx.lineWidth = 1;
             for (let x = 0; x < cssW; x += 24) {
@@ -1246,32 +1390,65 @@
                 return;
             }
 
-            grid.innerHTML = filtered.map(item => `
-                <article class="lesson-card">
-                    <div class="lesson-header">
-                        <h3 class="lesson-title">${item.title}</h3>
-                        <span class="badge ${item.badgeClass}">${item.tag}</span>
-                    </div>
-                    <p class="lesson-summary">${item.summary}</p>
-
-                    <div class="hero-render-box">
-                        <canvas class="hero-canvas" id="hero-${item.id}" aria-label="${item.title} diagram"></canvas>
-                        <div class="hero-render-caption">${item.heroCaption}</div>
-                    </div>
-
-                    <div class="phases-3">
-                        ${item.phaseTexts.map((txt, idx) => `
-                            <div class="phase-card">
-                                <div class="phase-tag">Phase ${idx + 1}</div>
-                                <canvas class="phase-canvas" id="phase-${item.id}-${idx}" aria-label="${item.title} Phase ${idx + 1}"></canvas>
-                                <div class="phase-text">${txt}</div>
+            grid.innerHTML = filtered.map(item => {
+                if (item.id === 'fig8-bight') {
+                    return `
+                        <article class="lesson-card" id="card-${item.id}">
+                            <div class="lesson-header">
+                                <h3 class="lesson-title">${item.title}</h3>
+                                <span class="badge ${item.badgeClass}">${item.tag}</span>
                             </div>
-                        `).join('')}
-                    </div>
+                            <p class="lesson-summary">${item.summary}</p>
 
-                    <div class="rigging-note ${item.critical ? 'critical' : ''}">${item.note}</div>
-                </article>
-            `).join('');
+                            <div class="fig8-logo-block ${isFig8Expanded ? 'is-expanded' : ''}" id="fig8LogoBlock" onclick="toggleFig8Expand(event)" role="button" tabindex="0" aria-expanded="${isFig8Expanded}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFig8Expand(event);}">
+                                <canvas class="fig8-logo-canvas" id="hero-${item.id}" aria-label="${item.title} finished logo diagram"></canvas>
+                                <div class="fig8-expand-hint" id="fig8ExpandHint">${isFig8Expanded ? 'Expanded View Active — click to collapse step-by-step diagram' : 'Click Logo Block to Expand Step-by-Step Tying Diagram'}</div>
+                            </div>
+
+                            ${buildFig8StepDiagramMarkup()}
+
+                            <div class="phases-3">
+                                ${item.phaseTexts.map((txt, idx) => `
+                                    <div class="phase-card">
+                                        <div class="phase-tag">Phase ${idx + 1}</div>
+                                        <canvas class="phase-canvas" id="phase-${item.id}-${idx}" aria-label="${item.title} Phase ${idx + 1}"></canvas>
+                                        <div class="phase-text">${txt}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            <div class="rigging-note ${item.critical ? 'critical' : ''}">${item.note}</div>
+                        </article>
+                    `;
+                }
+
+                return `
+                    <article class="lesson-card">
+                        <div class="lesson-header">
+                            <h3 class="lesson-title">${item.title}</h3>
+                            <span class="badge ${item.badgeClass}">${item.tag}</span>
+                        </div>
+                        <p class="lesson-summary">${item.summary}</p>
+
+                        <div class="hero-render-box">
+                            <canvas class="hero-canvas" id="hero-${item.id}" aria-label="${item.title} diagram"></canvas>
+                            <div class="hero-render-caption">${item.heroCaption}</div>
+                        </div>
+
+                        <div class="phases-3">
+                            ${item.phaseTexts.map((txt, idx) => `
+                                <div class="phase-card">
+                                    <div class="phase-tag">Phase ${idx + 1}</div>
+                                    <canvas class="phase-canvas" id="phase-${item.id}-${idx}" aria-label="${item.title} Phase ${idx + 1}"></canvas>
+                                    <div class="phase-text">${txt}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="rigging-note ${item.critical ? 'critical' : ''}">${item.note}</div>
+                    </article>
+                `;
+            }).join('');
 
             requestAnimationFrame(() => {
                 filtered.forEach(item => {
