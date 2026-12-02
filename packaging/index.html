@@ -167,7 +167,7 @@
                     </ul>
 
                     <div class="video-panel">
-                        <div id="sked-yt-facade" class="yt-facade" data-video-id="oJSTmLfYPZk">
+                        <div id="sked-yt-facade" class="yt-facade" data-video-id="oJSTmLfYPZk" data-title="Sked Packaging A Patient Setup Video">
                             <button type="button" class="yt-facade-btn" data-start="10" aria-label="Play Sked Packaging A Patient setup video">
                                 <img src="https://i.ytimg.com/vi/oJSTmLfYPZk/hqdefault.jpg" alt="Skedco Packaging A Patient video thumbnail">
                                 <span class="yt-play-pill">▶ Load &amp; Play Setup Video</span>
@@ -188,7 +188,47 @@
                 </div>
             </div>
 
-            <!-- 2. BASKET LITTER -->
+            <!-- 2. SPEC PAC -->
+            <div class="gear-card">
+                <div>
+                    <div class="gear-photo-box img-missing" data-placeholder="Place spec pack.jpg at ../assets/litters/spec%20pack.jpg">
+                        <img src="../assets/litters/spec%20pack.jpg" alt="Yates Spec Pak extrication harness system">
+                    </div>
+
+                    <h4>Spec Pac</h4>
+                    <p>Integrated extrication harness and support system for tight accesses, vertical/angled lifts, and confined/industrial spaces.</p>
+
+                    <ul class="spec-list">
+                        <li><strong>Primary Roles:</strong> Tight-access confined/industrial space extrication, angled/vertical lifts, and position shifts where full litters don't fit.</li>
+                        <li><strong>Loading &amp; Straps:</strong> Roll patient onto the Spec Pac like a long spine board with head at the top; fasten red waist strap snug (non-restricting), tighten leg straps to each side, secure chest straps without compromising breathing (two-finger check), and attach chin/forehead straps to the outside of the headpiece.</li>
+                        <li><strong>Leg &amp; Wrist Supports:</strong> Apply wrist cuffs/loops and snap clips if used; center leg support sling under knees, buckle Fastex/leg support, clip yellow leg-support adjustment to the bridle O-ring, take up slack, and place feet in the red foot-loop system.</li>
+                        <li><strong>Bridle &amp; Orientation Shift:</strong> Connect bridle to left/right front points plus the blue orientation strap (used with the safety/headpiece strap) to transition between horizontal and semi-vertical/vertical positions on the move.</li>
+                        <li><strong>Watch-Outs:</strong> Keep leg straps snug enough to prevent sagging into the headrest (which can pull on the head/neck) and adjust patient trim/position as clearance changes.</li>
+                    </ul>
+
+                    <div class="video-panel">
+                        <div id="specpac-yt-facade" class="yt-facade" data-video-id="XYK5LchD1oE" data-title="Yates Spec Pak Product Usage Guide">
+                            <button type="button" class="yt-facade-btn" data-start="14" aria-label="Play Yates Spec Pak Product Usage Guide video">
+                                <img src="https://i.ytimg.com/vi/XYK5LchD1oE/hqdefault.jpg" alt="Yates Spec Pak Product Usage Guide video thumbnail">
+                                <span class="yt-play-pill">▶ Load &amp; Play Setup Video</span>
+                            </button>
+                        </div>
+
+                        <div class="timestamp-bar" role="group" aria-label="Spec Pac video timestamps">
+                            <button type="button" class="ts-btn" data-facade="specpac-yt-facade" data-start="14">0:14 Handles &amp; Straps</button>
+                            <button type="button" class="ts-btn" data-facade="specpac-yt-facade" data-start="142">2:22 Leg &amp; Bridle Setup</button>
+                            <button type="button" class="ts-btn" data-facade="specpac-yt-facade" data-start="166">2:46 Orientation &amp; Trim</button>
+                        </div>
+
+                        <div class="video-links-row">
+                            <a class="resource-link" href="https://www.youtube.com/watch?v=XYK5LchD1oE" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube ↗</a>
+                            <a class="resource-link" href="https://www.conterra-inc.com/products/yates-spec-pack-extrication-harness" target="_blank" rel="noopener noreferrer">🔗 Conterra / Yates Spec Pac Reference ↗</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. BASKET LITTER -->
             <div class="gear-card">
                 <div>
                     <div class="gear-photo-box img-missing" data-placeholder="Add Basket Litter photo at ../assets/litters/basket-litter.jpg">
@@ -205,25 +245,6 @@
                     </ul>
                 </div>
                 <a class="resource-link" href="https://coastropes.ca/products/skedco-SKED-BASIC-RESCUE-SYSTEM" target="_blank" rel="noopener noreferrer">🔗 Canadian Technical Rescue Litter Reference ↗</a>
-            </div>
-
-            <!-- 3. SPEC PAC -->
-            <div class="gear-card">
-                <div>
-                    <div class="gear-photo-box img-missing" data-placeholder="Add Spec Pac photo at ../assets/litters/spec-pac.jpg">
-                        <img src="../assets/litters/spec-pac.jpg" alt="Spec Pac extrication harness system">
-                    </div>
-
-                    <h4>Spec Pac</h4>
-                    <p>Integrated extrication harness and support system for tight accesses, vertical lifts, and confined/industrial spaces.</p>
-
-                    <ul class="spec-list">
-                        <li><strong>Primary Roles:</strong> Tight-access vertical extraction, confined/industrial space lifts where a full litter won't clear.</li>
-                        <li><strong>Rigging Checkpoints:</strong> Confirm proper sizing, leg/torso/shoulder strap routing, dorsal/front attachment points, and patient airway/monitoring access.</li>
-                        <li><strong>Watch-Outs:</strong> Monitor suspension tolerance and patient comfort/circulation during vertical holds or hauls.</li>
-                    </ul>
-                </div>
-                <a class="resource-link" href="https://www.conterra-inc.com/products/yates-spec-pack-extrication-harness" target="_blank" rel="noopener noreferrer">🔗 Conterra / Yates Spec Pac Reference ↗</a>
             </div>
 
             <!-- 4. TRAVERSE STRETCHER -->
@@ -280,6 +301,7 @@
             if (!facadeEl) return;
             const videoId = facadeEl.getAttribute('data-video-id');
             if (!videoId) return;
+            const iframeTitle = facadeEl.getAttribute('data-title') || 'Rescue Setup Video';
             const startParam = Number.isFinite(startSeconds) && startSeconds >= 0 ? `&start=${Math.floor(startSeconds)}` : '';
             const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0${startParam}`;
 
@@ -288,7 +310,7 @@
                 iframe = document.createElement('iframe');
                 iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
                 iframe.allowFullscreen = true;
-                iframe.title = 'Sked Packaging A Patient Setup Video';
+                iframe.title = iframeTitle;
                 facadeEl.innerHTML = '';
                 facadeEl.appendChild(iframe);
             }
